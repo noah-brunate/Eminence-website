@@ -281,6 +281,8 @@ export interface Product {
   /** Live, Beta, Coming Soon */
   status: string;
   features?: string[];
+  /** Product screenshot URLs, with the first used on featured cards */
+  screenshots?: string[];
   /** @nullable */
   url?: string | null;
 }
@@ -319,5 +321,9 @@ export interface CompanyStats {
 
 export type DeleteContentRecord200 = {
   success: boolean;
+};
+
+export type UploadProductImage201 = {
+  url: string;
 };
 

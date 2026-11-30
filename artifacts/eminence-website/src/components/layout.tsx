@@ -13,6 +13,9 @@ import {
   Github,
   Twitter,
   Linkedin,
+  Mail,
+  Phone,
+  MapPin,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useForm } from "react-hook-form";
@@ -125,8 +128,8 @@ const Navbar = () => {
                     {link.name}
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300 cursor-pointer hover:text-accent transition-colors py-2">
-                    {link.name}
+                  <div className="flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-accent transition-colors py-2">
+                    <a href="/#services">{link.name}</a>
                     <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
 
                     <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 w-48">
@@ -208,9 +211,9 @@ const Navbar = () => {
                     </Link>
                   ) : (
                     <>
-                      <div className="text-lg font-medium text-slate-900 dark:text-white opacity-50">
+                      <a href="/#services" className="text-lg font-medium text-slate-900 dark:text-white">
                         {link.name}
-                      </div>
+                      </a>
                       <div className="flex flex-col gap-2 pl-4 border-l-2 border-slate-100 dark:border-slate-800 ml-2">
                         {link.subLinks?.map((sub) => (
                           <Link
@@ -248,6 +251,16 @@ const newsletterSchema = z.object({
 
 const Footer = () => {
   const copy = useSiteCopy("layout");
+  const contactCopy = useSiteCopy("contact");
+  const phone = contactCopy("016", "+1 (800) 555-0199");
+  const phoneLink = contactCopy("015", "tel:+18005550199");
+  const address = contactCopy("008", "100 Technology Drive");
+  const hasPhone = phone !== "+1 (800) 555-0199" && phoneLink !== "tel:+18005550199";
+  const addressLines = [
+    address,
+    contactCopy("009", "Suite 400"),
+    contactCopy("010", "San Francisco, CA 94107"),
+  ].filter((line) => !["100 Technology Drive", "Suite 400", "San Francisco, CA 94107"].includes(line));
 
   const { toast } = useToast();
   const newsletter = useSubscribeNewsletter();
@@ -290,6 +303,34 @@ const Footer = () => {
                 "Engineering the Future, One Solution at a Time. Precision, depth, and results you can trust.",
               )}
             </p>
+            <div className="space-y-3 text-sm text-slate-400">
+              <a
+                href={contactCopy("012", "mailto:info@eminence.co.ug")}
+                className="flex items-start gap-3 hover:text-white transition-colors"
+              >
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span>{contactCopy("013", "info@eminence.co.ug")}</span>
+              </a>
+              {hasPhone && (
+                <a href={phoneLink} className="flex items-start gap-3 hover:text-white transition-colors">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <span>{phone}</span>
+                </a>
+              )}
+              {addressLines.length > 0 && (
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <span>
+                    {addressLines.map((line, index) => (
+                      <React.Fragment key={index}>
+                        {index > 0 && <br />}
+                        {line}
+                      </React.Fragment>
+                    ))}
+                  </span>
+                </div>
+              )}
+            </div>
             <div className="flex items-center gap-4">
               <a
                 href={copy("009", "#")}

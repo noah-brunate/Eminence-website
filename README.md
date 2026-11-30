@@ -128,6 +128,13 @@ Public page text uses existing copy as a fallback if the content API is unavaila
 Blog article formatting supports paragraphs, `##`/`###` headings, `>` quotations,
 `-` list items and `**bold**`. HTML is escaped, not executed. Image fields accept
 hosted HTTP(S) image URLs; file upload/storage is not part of this implementation.
+
+Product screenshots can be added in **Admin → Products** as PNG, JPEG or WebP
+uploads (up to eight per product, 8 MB each), or as HTTPS image URLs. Publish the
+product to show the first screenshot on featured cards and all screenshots on
+the product page. Uploaded files are stored in `uploads/product-screenshots/`
+under the application root, outside `dist` and outside Git. Back up this folder
+and retain it when pulling code or rebuilding the app.
 Global browser/social metadata is under **Page text & links → Seo**; metadata
 updates in the browser, so server-rendered search/social previews remain future work.
 

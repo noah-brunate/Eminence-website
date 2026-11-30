@@ -9,6 +9,7 @@ import {
   useListProducts,
   useListTestimonials,
   useListBlogPosts,
+  type Product,
 } from "@workspace/api-client-react";
 import {
   ArrowRight,
@@ -42,6 +43,63 @@ const AnimatedCounter = ({
   );
 };
 
+function FeaturedProductCard({
+  product,
+  duplicate = false,
+}: {
+  product: Product;
+  duplicate?: boolean;
+}) {
+  const copy = useSiteCopy("home");
+
+  return (
+    <Link
+      href={`/products/${product.slug}`}
+      tabIndex={duplicate ? -1 : undefined}
+      className="block group w-[85vw] max-w-[400px] sm:w-[350px] md:w-[400px] flex-none"
+    >
+      <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 h-full flex flex-col hover-elevate transition-all hover:border-accent/50">
+        {product.screenshots?.[0] && (
+          <img
+            src={product.screenshots[0]}
+            alt={`${product.name} screenshot`}
+            loading="lazy"
+            className="mb-6 aspect-video w-full rounded-2xl object-cover"
+          />
+        )}
+        <div className="flex justify-between items-start mb-6">
+          <div className="w-12 h-12 bg-primary dark:bg-primary text-white rounded-xl flex items-center justify-center font-bold text-xl">
+            {product.name.substring(0, 2)}
+          </div>
+          {product.status && (
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-medium ${
+                product.status.toLowerCase() === "live"
+                  ? "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
+                  : product.status.toLowerCase() === "beta"
+                    ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+                    : "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-300"
+              }`}
+            >
+              {product.status}
+            </span>
+          )}
+        </div>
+        <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          {product.name}
+        </h3>
+        <p className="text-slate-500 dark:text-slate-400 mb-6 flex-1 line-clamp-2">
+          {product.tagline}
+        </p>
+        <div className="flex items-center text-accent font-medium group-hover:underline">
+          {copy("029", "Explore product")}{" "}
+          <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+        </div>
+      </div>
+    </Link>
+  );
+}
+
 export default function Home() {
   const copy = useSiteCopy("home");
 
@@ -50,6 +108,53 @@ export default function Home() {
   const { data: testimonials, isLoading: testimonialsLoading } =
     useListTestimonials();
   const { data: blogPosts, isLoading: blogLoading } = useListBlogPosts();
+
+  const serviceCards = [
+    {
+      href: "/services/software-solutions",
+      image: "/services/software.png",
+      imageAlt: "Software development workspace",
+      icon: Code,
+      iconStyle: "bg-primary/10 text-primary dark:bg-primary/20 dark:text-accent",
+      title: copy("014", "Software Solutions"),
+      description: copy("015", "Bespoke enterprise applications, scalable architectures, and modern web platforms built for performance."),
+      action: copy("016", "Learn more"),
+      actionStyle: "text-accent",
+    },
+    {
+      href: "/services/cloud-hosting",
+      image: "/services/cloud.png",
+      imageAlt: "Cloud server infrastructure",
+      icon: Server,
+      iconStyle: "bg-teal-500/10 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400",
+      title: copy("017", "Cloud Hosting"),
+      description: copy("018", "High-availability infrastructure, seamless migrations, and managed DevOps for mission-critical workloads."),
+      action: copy("019", "Learn more"),
+      actionStyle: "text-teal-600 dark:text-teal-400",
+    },
+    {
+      href: "/services/consultancy",
+      image: "/services/consultancy.png",
+      imageAlt: "Technology consultants collaborating",
+      icon: Building,
+      iconStyle: "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400",
+      title: copy("020", "Consultancy"),
+      description: copy("021", "Strategic tech leadership, architecture audits, and digital transformation roadmaps for scale-ups."),
+      action: copy("022", "Learn more"),
+      actionStyle: "text-amber-600 dark:text-amber-400",
+    },
+    {
+      href: "/products",
+      image: "/services/products.png",
+      imageAlt: "Digital products on connected devices",
+      icon: Cpu,
+      iconStyle: "bg-accent/10 text-accent dark:bg-accent/20 dark:text-blue-400",
+      title: copy("023", "Proprietary Products"),
+      description: copy("024", "Access our suite of internal tools and SaaS products designed to accelerate development and deployment."),
+      action: copy("025", "View portfolio"),
+      actionStyle: "text-accent dark:text-blue-400",
+    },
+  ];
 
   console.log("** Current products data type:", typeof products, products);
 
@@ -105,7 +210,7 @@ export default function Home() {
                   variant="outline"
                   className="h-14 px-8 rounded-full text-base border-white/20 text-white hover:bg-white/10 w-full sm:w-auto backdrop-blur-sm bg-white/5"
                 >
-                  <Link href="#services">{copy("007", "Our Services")}</Link>
+                  <a href="#services">{copy("007", "Our Services")}</a>
                 </Button>
               </div>
             </Reveal>
@@ -152,12 +257,15 @@ export default function Home() {
       </section>
 
       {/* Services Overview */}
-      <section id="services" className="py-24 bg-slate-50 dark:bg-slate-900/50">
+      <section
+        id="services"
+        className="scroll-mt-20 py-24 bg-slate-50 dark:bg-slate-900/50"
+      >
         <div className="container mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <Reveal>
               <h2 className="text-3xl md:text-5xl font-bold mb-6 text-slate-900 dark:text-white">
-                {copy("012", "Core Capabilities")}
+                {copy("012", "Core Services")}
               </h2>
               <p className="text-lg text-slate-600 dark:text-slate-400">
                 {copy(
@@ -169,94 +277,38 @@ export default function Home() {
           </div>
 
           <StaggerChildren className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Link
-              href="/services/software-solutions"
-              className="group p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover-elevate transition-all"
-            >
-              <div className="w-14 h-14 bg-primary/10 dark:bg-primary/20 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Code className="w-7 h-7 text-primary dark:text-accent" />
-              </div>
-              <h3 className="text-xl font-bold mb-3 text-slate-900 dark:text-white group-hover:text-accent transition-colors">
-                {copy("014", "Software Solutions")}
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3">
-                {copy(
-                  "015",
-                  "Bespoke enterprise applications, scalable architectures, and modern web platforms built for performance.",
-                )}
-              </p>
-              <div className="text-accent font-medium flex items-center text-sm">
-                {copy("016", "Learn more")}{" "}
-                <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            <Link
-              href="/services/cloud-hosting"
-              className="group p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover-elevate transition-all"
-            >
-              <div className="w-14 h-14 bg-teal-500/10 dark:bg-teal-500/20 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Server className="w-7 h-7 text-teal-600 dark:text-teal-400" />
-              </div>
-              <h3 className="text-xl font-bold mb-3 text-slate-900 dark:text-white group-hover:text-teal-500 transition-colors">
-                {copy("017", "Cloud Hosting")}
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3">
-                {copy(
-                  "018",
-                  "High-availability infrastructure, seamless migrations, and managed DevOps for mission-critical workloads.",
-                )}
-              </p>
-              <div className="text-teal-600 dark:text-teal-400 font-medium flex items-center text-sm">
-                {copy("019", "Learn more")}{" "}
-                <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            <Link
-              href="/services/consultancy"
-              className="group p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover-elevate transition-all"
-            >
-              <div className="w-14 h-14 bg-amber-500/10 dark:bg-amber-500/20 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Building className="w-7 h-7 text-amber-600 dark:text-amber-400" />
-              </div>
-              <h3 className="text-xl font-bold mb-3 text-slate-900 dark:text-white group-hover:text-amber-500 transition-colors">
-                {copy("020", "Consultancy")}
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3">
-                {copy(
-                  "021",
-                  "Strategic tech leadership, architecture audits, and digital transformation roadmaps for scale-ups.",
-                )}
-              </p>
-              <div className="text-amber-600 dark:text-amber-400 font-medium flex items-center text-sm">
-                {copy("022", "Learn more")}{" "}
-                <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            <Link
-              href="/products"
-              className="group p-8 bg-primary dark:bg-primary rounded-3xl shadow-lg hover-elevate transition-all relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
-              <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Cpu className="w-7 h-7 text-white" />
-              </div>
-              <h3 className="text-xl font-bold mb-3 text-white">
-                {copy("023", "Proprietary Products")}
-              </h3>
-              <p className="text-primary-foreground/80 mb-6 line-clamp-3">
-                {copy(
-                  "024",
-                  "Access our suite of internal tools and SaaS products designed to accelerate development and deployment.",
-                )}
-              </p>
-              <div className="text-white font-medium flex items-center text-sm">
-                {copy("025", "View portfolio")}{" "}
-                <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
+            {serviceCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.href}
+                  href={card.href}
+                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all hover-elevate hover:border-accent/40 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <img
+                    src={card.image}
+                    alt={card.imageAlt}
+                    loading="lazy"
+                    className="block h-40 w-full flex-none object-cover"
+                  />
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl ${card.iconStyle}`}>
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <h3 className="mb-3 text-xl font-bold text-slate-900 transition-colors group-hover:text-accent dark:text-white">
+                      {card.title}
+                    </h3>
+                    <p className="mb-6 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {card.description}
+                    </p>
+                    <span className={`flex items-center text-sm font-semibold ${card.actionStyle}`}>
+                      {card.action}
+                      <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </StaggerChildren>
         </div>
       </section>
@@ -293,59 +345,26 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory scrollbar-hide -mx-4 px-4">
-              {Array.isArray(products) ? (
-                products?.slice(0, 4).map((product, i) => (
-                  <Reveal
-                    key={product.id}
-                    delay={i * 0.1}
-                    direction="left"
-                    className="snap-start min-w-[85vw] sm:min-w-[350px] md:min-w-[400px]"
-                  >
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="block group h-full"
-                    >
-                      <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 h-full flex flex-col hover-elevate transition-all hover:border-accent/50">
-                        <div className="flex justify-between items-start mb-6">
-                          <div className="w-12 h-12 bg-primary dark:bg-primary text-white rounded-xl flex items-center justify-center font-bold text-xl">
-                            {product.name.substring(0, 2)}
-                          </div>
-                          {product.status && (
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                product.status.toLowerCase() === "live"
-                                  ? "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400"
-                                  : product.status.toLowerCase() === "beta"
-                                    ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-                                    : "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-300"
-                              }`}
-                            >
-                              {product.status}
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                          {product.name}
-                        </h3>
-                        <p className="text-slate-500 dark:text-slate-400 mb-6 flex-1 line-clamp-2">
-                          {product.tagline}
-                        </p>
-
-                        <div className="flex items-center text-accent font-medium group-hover:underline">
-                          {copy("029", "Explore product")}{" "}
-                          <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                        </div>
-                      </div>
-                    </Link>
-                  </Reveal>
-                ))
-              ) : (
-                <div className="text-slate-500 dark:text-slate-400 text-center w-full py-16">
-                  {copy("030", "No products available at the moment.")}
+            Array.isArray(products) && products.length > 0 ? (
+              <div className="featured-products-viewport -mx-4 px-4 overflow-hidden" aria-label="Featured products">
+                <div className="featured-products-track">
+                  <div className="featured-products-set">
+                    {products.slice(0, 4).map((product) => (
+                      <FeaturedProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                  <div className="featured-products-set featured-products-copy" aria-hidden="true">
+                    {products.slice(0, 4).map((product) => (
+                      <FeaturedProductCard key={product.id} product={product} duplicate />
+                    ))}
+                  </div>
                 </div>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="text-slate-500 dark:text-slate-400 text-center w-full py-16">
+                {copy("030", "No products available at the moment.")}
+              </div>
+            )
           )}
         </div>
       </section>

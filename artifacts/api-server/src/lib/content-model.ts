@@ -28,6 +28,7 @@ export const contentFields: Record<string, Field[]> = {
     field("category"),
     field("status", "choice", true, ["Live", "Beta", "Coming Soon"]),
     field("features", "list"),
+    field("screenshots", "list", false),
     field("url", "link", false),
   ],
   posts: [
@@ -108,7 +109,14 @@ export function validateContent(kind: string, id: string, input: unknown) {
               : 1_000_000_000,
         );
     else if (f.type === "list")
-      schema = z.array(z.string().min(1).max(2000)).max(50);
+      schema = z.array(
+        f.key === "screenshots"
+          ? z.string().max(2000).refine(
+              (v) => /^\/api\/product-images\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/.test(v) || /^https:\/\/[^\s]+$/.test(v),
+              "Enter an uploaded image or HTTPS image URL",
+            )
+          : z.string().min(1).max(2000),
+      ).max(f.key === "screenshots" ? 8 : 50);
     else if (f.type === "choice")
       schema = z
         .string()

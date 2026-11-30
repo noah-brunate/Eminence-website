@@ -98,6 +98,25 @@ export default function ProductDetail() {
         </div>
       </section>
 
+      {product.screenshots && product.screenshots.length > 0 && (
+        <section className="bg-white py-16 dark:bg-slate-900" aria-label={`${product.name} screenshots`}>
+          <div className="container mx-auto px-4">
+            <div className="mx-auto max-w-5xl">
+              <h2 className="mb-8 text-2xl font-bold text-slate-900 dark:text-white">
+                Product screenshots
+              </h2>
+              <div className="grid gap-6 md:grid-cols-2">
+                {product.screenshots.map((url, index) => (
+                  <a key={`${url}-${index}`} href={url} target="_blank" rel="noopener noreferrer" className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm dark:border-slate-800">
+                    <img src={url} alt={`${product.name} screenshot ${index + 1}`} loading="lazy" className="aspect-video w-full object-cover transition-transform hover:scale-[1.02]" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Content */}
       <section className="py-24 bg-white dark:bg-slate-900">
         <div className="container mx-auto px-4">

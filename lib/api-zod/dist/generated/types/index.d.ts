@@ -40,4 +40,5 @@ export * from './role';
 export * from './sitePages';
 export * from './successResponse';
 export * from './testimonial';
+export * from './uploadProductImage201';
 //# sourceMappingURL=index.d.ts.map

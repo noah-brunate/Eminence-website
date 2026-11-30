@@ -14,7 +14,7 @@ export declare const newsletterSubscribersTable: import("drizzle-orm/pg-core").P
             hasDefault: true;
             isPrimaryKey: true;
             isAutoincrement: false;
-            hasRuntimeDefault: false;
+            hasRuntimeDefault: true;
             enumValues: undefined;
             baseColumn: never;
             identity: undefined;

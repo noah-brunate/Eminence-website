@@ -6,6 +6,7 @@ import careersRouter from "./careers";
 import chatRouter from "./chat";
 import contentRouter from "./content";
 import bookingsRouter from "./bookings";
+import { productImagesRouter } from "./product-images";
 
 import { adminAuthRouter } from "../lib/admin-auth";
 
@@ -17,6 +18,7 @@ const router: IRouter = Router();
 router.use(bookingRepliesRouter);
 router.use(siteContentRouter);
 router.use(adminAuthRouter);
+router.use(productImagesRouter);
 
 router.use(healthRouter);
 router.use(contactRouter);

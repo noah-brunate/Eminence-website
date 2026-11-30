@@ -222,3 +222,42 @@
     pointer-events: none;
   }
 }
+
+@keyframes featured-products-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.featured-products-track {
+  display: flex;
+  width: max-content;
+  animation: featured-products-marquee 30s linear infinite;
+}
+
+.featured-products-set {
+  display: flex;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.featured-products-viewport:hover .featured-products-track,
+.featured-products-viewport:focus-within .featured-products-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-products-track {
+    width: 100%;
+    animation: none;
+  }
+
+  .featured-products-set:first-child {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .featured-products-copy {
+    display: none;
+  }
+}

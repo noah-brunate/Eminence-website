@@ -156,6 +156,24 @@ export const SendBookingReplyResponse = zod.object({
 
 
 /**
+ * @summary Upload a featured product screenshot
+ */
+export const UploadProductImageResponse = zod.object({
+  "url": zod.string()
+})
+
+
+/**
+ * @summary Get a featured product screenshot
+ */
+export const GetProductImageParams = zod.object({
+  "filename": zod.coerce.string()
+})
+
+export const GetProductImageResponse = zod.unknown()
+
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -376,6 +394,7 @@ export const ListProductsResponseItem = zod.object({
   "category": zod.string(),
   "status": zod.string().describe('Live, Beta, Coming Soon'),
   "features": zod.array(zod.string()).optional(),
+  "screenshots": zod.array(zod.string()).optional().describe('Product screenshot URLs, with the first used on featured cards'),
   "url": zod.string().nullish()
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)

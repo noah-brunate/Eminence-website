@@ -14,7 +14,7 @@ export declare const jobApplicationsTable: import("drizzle-orm/pg-core").PgTable
             hasDefault: true;
             isPrimaryKey: true;
             isAutoincrement: false;
-            hasRuntimeDefault: false;
+            hasRuntimeDefault: true;
             enumValues: undefined;
             baseColumn: never;
             identity: undefined;

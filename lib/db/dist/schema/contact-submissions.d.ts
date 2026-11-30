@@ -14,7 +14,7 @@ export declare const contactSubmissionsTable: import("drizzle-orm/pg-core").PgTa
             hasDefault: true;
             isPrimaryKey: true;
             isAutoincrement: false;
-            hasRuntimeDefault: false;
+            hasRuntimeDefault: true;
             enumValues: undefined;
             baseColumn: never;
             identity: undefined;

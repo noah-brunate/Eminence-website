@@ -29,6 +29,7 @@ function Editor({
   const [version, setVersion] = useState(row.version);
   const [position, setPosition] = useState(row.position);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
@@ -37,6 +38,47 @@ function Editor({
     setData((old) => ({ ...old, [key]: value }));
     setDirty(true);
     setNotice("");
+  };
+  const uploadScreenshots = async (files: FileList | null) => {
+    const selected = Array.from(files ?? []);
+    if (!selected.length) return;
+    setUploading(true);
+    setError("");
+    try {
+      const current = Array.isArray(data.screenshots) ? data.screenshots.length : 0;
+      if (current + selected.length > 8)
+        throw new Error("A product can have up to eight screenshots.");
+      for (const file of selected) {
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type))
+          throw new Error("Choose PNG, JPEG, or WebP screenshots.");
+        if (file.size > 8 * 1024 * 1024)
+          throw new Error("Each screenshot must be smaller than 8 MB.");
+        const response = await fetch("/api/admin/product-images", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": file.type,
+            "X-CSRF-Token": csrfToken,
+          },
+          body: file,
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 401)
+          window.dispatchEvent(new Event("admin-session-expired"));
+        if (!response.ok)
+          throw new Error(result.error || "Screenshot upload failed.");
+        setData((old) => ({
+          ...old,
+          screenshots: [...(Array.isArray(old.screenshots) ? old.screenshots : []), result.url],
+        }));
+        setDirty(true);
+      }
+      setNotice("Screenshots added. Publish changes to show them on the website.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setUploading(false);
+    }
   };
   const save = async (action: "save" | "publish" | "unpublish") => {
     setBusy(true);
@@ -214,7 +256,32 @@ function Editor({
               )}
               {f.type === "list" && (
                 <span className="text-xs text-slate-500">
-                  One item per line.
+                  {f.key === "screenshots" ? "One image URL per line. The first screenshot appears on featured product cards." : "One item per line."}
+                </span>
+              )}
+              {f.key === "screenshots" && (
+                <span className="mt-3 block">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    multiple
+                    disabled={uploading}
+                    className="block w-full text-sm"
+                    onChange={(e) => {
+                      void uploadScreenshots(e.currentTarget.files);
+                      e.currentTarget.value = "";
+                    }}
+                  />
+                  <span className="mt-1 block text-xs text-slate-500">
+                    {uploading ? "Uploading…" : "Add up to eight PNG, JPEG, or WebP images, 8 MB each."}
+                  </span>
+                  {Array.isArray(data.screenshots) && data.screenshots.length > 0 && (
+                    <span className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {data.screenshots.filter((url): url is string => typeof url === "string" && url.length > 0).map((url, index) => (
+                        <img key={`${url}-${index}`} src={url} alt={`Product screenshot ${index + 1}`} className="aspect-video w-full rounded-lg object-cover" />
+                      ))}
+                    </span>
+                  )}
                 </span>
               )}
               {f.key === "body" && (
@@ -245,10 +312,10 @@ function Editor({
         )}
       </fieldset>
       <div className="flex flex-wrap gap-3 mt-6">
-        <Button disabled={busy} variant="outline" onClick={() => save("save")}>
+        <Button disabled={busy || uploading} variant="outline" onClick={() => save("save")}>
           Save draft
         </Button>
-        <Button disabled={busy} onClick={() => save("publish")}>
+        <Button disabled={busy || uploading} onClick={() => save("publish")}>
           Publish changes
         </Button>
         {row.kind !== "pages" && row.kind !== "stats" && version > 0 && (

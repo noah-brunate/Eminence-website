@@ -1,5 +1,5 @@
 import type { QueryKey, UseMutationOptions, UseMutationResult, UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { AdminLoginInput, AdminSession, BlogPost, Booking, BookingInput, BookingReply, BookingReplyInput, BookingUpdateInput, ChatMessageInput, CompanyStats, ContactInput, ContentCommand, ContentDeleteInput, ContentRecord, ContentSchema, DeleteContentRecord200, ErrorResponse, HealthStatus, JobApplicationInput, NewsletterInput, Product, Role, SitePages, SuccessResponse, Testimonial } from './api.schemas';
+import type { AdminLoginInput, AdminSession, BlogPost, Booking, BookingInput, BookingReply, BookingReplyInput, BookingUpdateInput, ChatMessageInput, CompanyStats, ContactInput, ContentCommand, ContentDeleteInput, ContentRecord, ContentSchema, DeleteContentRecord200, ErrorResponse, HealthStatus, JobApplicationInput, NewsletterInput, Product, Role, SitePages, SuccessResponse, Testimonial, UploadProductImage201 } from './api.schemas';
 import { customFetch } from '../custom-fetch';
 import type { ErrorType, BodyType } from '../custom-fetch';
 type AwaitedInput<T> = PromiseLike<T> | T;
@@ -201,6 +201,56 @@ export declare const useSendBookingReply: <TError = ErrorType<ErrorResponse>, TC
     id: string;
     data: BodyType<BookingReplyInput>;
 }, TContext>;
+export declare const getUploadProductImageUrl: () => string;
+/**
+ * @summary Upload a featured product screenshot
+ */
+export declare const uploadProductImage: (uploadProductImageBody: Blob, options?: Parameters<typeof customFetch>[1]) => Promise<UploadProductImage201>;
+export declare const getUploadProductImageMutationOptions: <TError = ErrorType<void>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof uploadProductImage>>, TError, {
+        data: BodyType<Blob>;
+    }, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationOptions<Awaited<ReturnType<typeof uploadProductImage>>, TError, {
+    data: BodyType<Blob>;
+}, TContext>;
+export type UploadProductImageMutationResult = NonNullable<Awaited<ReturnType<typeof uploadProductImage>>>;
+export type UploadProductImageMutationBody = BodyType<Blob>;
+export type UploadProductImageMutationError = ErrorType<void>;
+/**
+* @summary Upload a featured product screenshot
+*/
+export declare const useUploadProductImage: <TError = ErrorType<void>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof uploadProductImage>>, TError, {
+        data: BodyType<Blob>;
+    }, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationResult<Awaited<ReturnType<typeof uploadProductImage>>, TError, {
+    data: BodyType<Blob>;
+}, TContext>;
+export declare const getGetProductImageUrl: (filename: string) => string;
+/**
+ * @summary Get a featured product screenshot
+ */
+export declare const getProductImage: (filename: string, options?: Parameters<typeof customFetch>[1]) => Promise<Blob>;
+export declare const getGetProductImageQueryKey: (filename: string) => readonly [`/api/product-images/${string}`];
+export declare const getGetProductImageQueryOptions: <TData = Awaited<ReturnType<typeof getProductImage>>, TError = ErrorType<void>>(filename: string, options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getProductImage>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseQueryOptions<Awaited<ReturnType<typeof getProductImage>>, TError, TData> & {
+    queryKey: QueryKey;
+};
+export type GetProductImageQueryResult = NonNullable<Awaited<ReturnType<typeof getProductImage>>>;
+export type GetProductImageQueryError = ErrorType<void>;
+/**
+ * @summary Get a featured product screenshot
+ */
+export declare function useGetProductImage<TData = Awaited<ReturnType<typeof getProductImage>>, TError = ErrorType<void>>(filename: string, options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getProductImage>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+};
 export declare const getHealthCheckUrl: () => string;
 /**
  * @summary Health check

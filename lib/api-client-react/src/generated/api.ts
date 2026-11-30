@@ -44,7 +44,8 @@ import type {
   Role,
   SitePages,
   SuccessResponse,
-  Testimonial
+  Testimonial,
+  UploadProductImage201
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -604,6 +605,154 @@ export const useSendBookingReply = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getSendBookingReplyMutationOptions(options));
     }
+
+export const getUploadProductImageUrl = () => {
+
+
+
+
+  return `/api/admin/product-images`
+}
+
+/**
+ * @summary Upload a featured product screenshot
+ */
+export const uploadProductImage = async (uploadProductImageBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<UploadProductImage201> => {
+
+  return customFetch<UploadProductImage201>(getUploadProductImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'image/png', ...options?.headers },
+    body: uploadProductImageBody
+  }
+);}
+
+
+
+
+
+export const getUploadProductImageMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadProductImage>>, TError,{data: BodyType<Blob>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadProductImage>>, TError,{data: BodyType<Blob>}, TContext> => {
+
+const mutationKey = ['uploadProductImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadProductImage>>, {data: BodyType<Blob>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadProductImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadProductImageMutationResult = NonNullable<Awaited<ReturnType<typeof uploadProductImage>>>
+    export type UploadProductImageMutationBody = BodyType<Blob>
+    export type UploadProductImageMutationError = ErrorType<void>
+
+    /**
+ * @summary Upload a featured product screenshot
+ */
+export const useUploadProductImage = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadProductImage>>, TError,{data: BodyType<Blob>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof uploadProductImage>>,
+        TError,
+        {data: BodyType<Blob>},
+        TContext
+      > => {
+      return useMutation(getUploadProductImageMutationOptions(options));
+    }
+
+export const getGetProductImageUrl = (filename: string,) => {
+
+
+
+
+  return `/api/product-images/${filename}`
+}
+
+/**
+ * @summary Get a featured product screenshot
+ */
+export const getProductImage = async (filename: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetProductImageUrl(filename),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProductImageQueryKey = (filename: string,) => {
+    return [
+    `/api/product-images/${filename}`
+    ] as const;
+    }
+
+
+export const getGetProductImageQueryOptions = <TData = Awaited<ReturnType<typeof getProductImage>>, TError = ErrorType<void>>(filename: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getProductImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProductImageQueryKey(filename);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProductImage>>> = ({ signal }) => getProductImage(filename, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: filename !== null && filename !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProductImage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetProductImageQueryResult = NonNullable<Awaited<ReturnType<typeof getProductImage>>>
+export type GetProductImageQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a featured product screenshot
+ */
+
+export function useGetProductImage<TData = Awaited<ReturnType<typeof getProductImage>>, TError = ErrorType<void>>(
+ filename: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getProductImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetProductImageQueryOptions(filename,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

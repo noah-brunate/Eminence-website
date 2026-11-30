@@ -15,6 +15,8 @@ export interface Product {
     /** Live, Beta, Coming Soon */
     status: string;
     features?: string[];
+    /** Product screenshot URLs, with the first used on featured cards */
+    screenshots?: string[];
     /** @nullable */
     url?: string | null;
 }

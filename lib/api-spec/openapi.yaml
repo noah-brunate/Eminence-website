@@ -284,6 +284,57 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/BookingReplyInput"
+  /admin/product-images:
+    post:
+      operationId: uploadProductImage
+      tags: [admin]
+      summary: Upload a featured product screenshot
+      security:
+        - adminSession: []
+          adminCsrf: []
+      requestBody:
+        required: true
+        content:
+          image/png:
+            schema: { type: string, format: binary }
+          image/jpeg:
+            schema: { type: string, format: binary }
+          image/webp:
+            schema: { type: string, format: binary }
+      responses:
+        "201":
+          description: Image uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string }
+        "415":
+          description: Unsupported image
+  /product-images/{filename}:
+    get:
+      operationId: getProductImage
+      tags: [products]
+      summary: Get a featured product screenshot
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Image
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        "404":
+          description: Image not found
   /healthz:
     get:
       operationId: healthCheck
@@ -1018,6 +1069,11 @@ components:
           description: "Live, Beta, Coming Soon"
         features:
           type: array
+          items:
+            type: string
+        screenshots:
+          type: array
+          description: Product screenshot URLs, with the first used on featured cards
           items:
             type: string
         url:

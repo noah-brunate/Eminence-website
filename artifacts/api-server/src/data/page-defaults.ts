@@ -591,8 +591,8 @@ export const pageDefaults = {
       kind: "text",
     },
     "012": {
-      label: "Core Capabilities",
-      value: "Core Capabilities",
+      label: "Core Services",
+      value: "Core Services",
       kind: "text",
     },
     "013": {

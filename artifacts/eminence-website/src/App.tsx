@@ -1,9 +1,10 @@
 import SiteMetadata from "@/components/site-metadata";
+import { useLayoutEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import { Route, Switch, Router as WouterRouter } from "wouter";
+import { Route, Switch, Router as WouterRouter, useLocation } from "wouter";
 import { ThemeProvider } from "@/components/theme-provider";
 
 // Pages
@@ -30,6 +31,22 @@ import ChatWidget from "@/components/chat-widget";
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30000, refetchInterval: 60000 } },
 });
+
+function ScrollToTop() {
+  const [location] = useLocation();
+
+  useLayoutEffect(() => {
+    const sectionId = decodeURIComponent(window.location.hash.slice(1));
+    const section = sectionId && document.getElementById(sectionId);
+    if (section) {
+      section.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [location]);
+
+  return null;
+}
 
 function Router() {
   return (
@@ -65,6 +82,7 @@ function App() {
       <ThemeProvider defaultTheme="light" storageKey="eminence-theme">
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <ScrollToTop />
             <Layout>
               <Router />
             </Layout>

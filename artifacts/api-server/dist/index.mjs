@@ -13,14 +13,14 @@ var __export = (target, all) => {
 };
 
 // src/app.ts
-import express from "express";
+import express2 from "express";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
 import cors from "cors";
 import pinoHttp from "pino-http";
 
 // src/routes/index.ts
-import { Router as Router11 } from "express";
+import { Router as Router12 } from "express";
 
 // src/routes/health.ts
 import { Router } from "express";
@@ -128,6 +128,13 @@ var SendBookingReplyResponse = zod.object({
   "createdAt": zod.string(),
   "sentAt": zod.string().nullable()
 });
+var UploadProductImageResponse = zod.object({
+  "url": zod.string()
+});
+var GetProductImageParams = zod.object({
+  "filename": zod.coerce.string()
+});
+var GetProductImageResponse = zod.unknown();
 var HealthCheckResponse = zod.object({
   "status": zod.string()
 });
@@ -261,6 +268,7 @@ var ListProductsResponseItem = zod.object({
   "category": zod.string(),
   "status": zod.string().describe("Live, Beta, Coming Soon"),
   "features": zod.array(zod.string()).optional(),
+  "screenshots": zod.array(zod.string()).optional().describe("Product screenshot URLs, with the first used on featured cards"),
   "url": zod.string().nullish()
 });
 var ListProductsResponse = zod.array(ListProductsResponseItem);
@@ -1381,8 +1389,8 @@ var pageDefaults = {
       kind: "text"
     },
     "012": {
-      label: "Core Capabilities",
-      value: "Core Capabilities",
+      label: "Core Services",
+      value: "Core Services",
       kind: "text"
     },
     "013": {
@@ -3024,6 +3032,7 @@ var contentFields = {
     field("category"),
     field("status", "choice", true, ["Live", "Beta", "Coming Soon"]),
     field("features", "list"),
+    field("screenshots", "list", false),
     field("url", "link", false)
   ],
   posts: [
@@ -3084,7 +3093,12 @@ function validateContent(kind, id, input) {
         f.key === "rating" ? 5 : f.key === "satisfactionRate" ? 100 : 1e9
       );
     else if (f.type === "list")
-      schema = z.array(z.string().min(1).max(2e3)).max(50);
+      schema = z.array(
+        f.key === "screenshots" ? z.string().max(2e3).refine(
+          (v) => /^\/api\/product-images\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/.test(v) || /^https:\/\/[^\s]+$/.test(v),
+          "Enter an uploaded image or HTTPS image URL"
+        ) : z.string().min(1).max(2e3)
+      ).max(f.key === "screenshots" ? 8 : 50);
     else if (f.type === "choice")
       schema = z.string().refine((v) => f.choices.includes(v), "Choose a supported value");
     else {
@@ -3476,11 +3490,70 @@ router7.patch(
 );
 var bookings_default = router7;
 
+// src/routes/product-images.ts
+import { randomUUID as randomUUID6 } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import express, { Router as Router10 } from "express";
+var productImagesRouter = Router10();
+var imageDir = fileURLToPath(
+  new URL("../../../uploads/product-screenshots/", import.meta.url)
+);
+var imageTypes = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp"
+};
+function validImage(bytes, type) {
+  if (type === "image/png")
+    return bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  if (type === "image/jpeg")
+    return bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+  return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+}
+productImagesRouter.post(
+  "/admin/product-images",
+  requireAdmin,
+  express.raw({ type: ["image/png", "image/jpeg", "image/webp"], limit: "8mb" }),
+  async (req, res) => {
+    const type = req.get("Content-Type")?.split(";")[0];
+    if (!imageTypes[type] || !Buffer.isBuffer(req.body) || !validImage(req.body, type)) {
+      res.status(415).json({ error: "Choose a PNG, JPEG, or WebP image." });
+      return;
+    }
+    const filename = `${randomUUID6()}.${imageTypes[type]}`;
+    await mkdir(imageDir, { recursive: true });
+    await writeFile(`${imageDir}/${filename}`, req.body, { flag: "wx", mode: 420 });
+    res.status(201).json({ url: `/api/product-images/${filename}` });
+  }
+);
+productImagesRouter.get("/product-images/:filename", async (req, res) => {
+  const filename = String(req.params.filename);
+  const match = /^[a-f0-9-]{36}\.(png|jpg|webp)$/.exec(filename);
+  if (!match) {
+    res.status(404).end();
+    return;
+  }
+  try {
+    const bytes = await readFile(`${imageDir}/${filename}`);
+    res.setHeader("Content-Type", `image/${match[1] === "jpg" ? "jpeg" : match[1]}`);
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.send(bytes);
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      res.status(404).end();
+      return;
+    }
+    throw error;
+  }
+});
+
 // src/routes/booking-replies.ts
-import { Router as Router10 } from "express";
+import { Router as Router11 } from "express";
 import { z as z3 } from "zod";
 import { eq as eq3, desc as desc2 } from "drizzle-orm";
-var bookingRepliesRouter = Router10();
+var bookingRepliesRouter = Router11();
 var inputSchema = z3.object({
   id: z3.string().uuid(),
   subject: z3.string().trim().min(1).max(200).refine((v) => !/[\r\n]/.test(v)),
@@ -3589,10 +3662,11 @@ bookingRepliesRouter.post(
 );
 
 // src/routes/index.ts
-var router8 = Router11();
+var router8 = Router12();
 router8.use(bookingRepliesRouter);
 router8.use(siteContentRouter);
 router8.use(adminAuthRouter);
+router8.use(productImagesRouter);
 router8.use(health_default);
 router8.use(contact_default);
 router8.use(newsletter_default);
@@ -3603,7 +3677,7 @@ router8.use(bookings_default);
 var routes_default = router8;
 
 // src/app.ts
-var app = express();
+var app = express2();
 app.set("trust proxy", 1);
 app.use(
   pinoHttp({
@@ -3632,14 +3706,14 @@ app.use((req, res, next) => {
   }
   publicCors(req, res, next);
 });
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express2.json());
+app.use(express2.urlencoded({ extended: true }));
 app.use("/api", routes_default);
 var publicDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
+  path.dirname(fileURLToPath2(import.meta.url)),
   "public"
 );
-app.use(express.static(publicDir, { index: "index.html" }));
+app.use(express2.static(publicDir, { index: "index.html" }));
 app.use((req, res, next) => {
   if (req.method !== "GET" || req.path === "/api" || req.path.startsWith("/api/") || path.extname(req.path)) {
     next();
@@ -3654,7 +3728,7 @@ var app_default = app;
 // src/lib/initialize-content.ts
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { sql as sql2, eq as eq4 } from "drizzle-orm";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // src/data/catalog-defaults.ts
 var PRODUCTS = [
@@ -4027,7 +4101,7 @@ async function seedContent() {
 }
 async function initializeContent() {
   await migrate(db, {
-    migrationsFolder: fileURLToPath2(new URL("./migrations", import.meta.url))
+    migrationsFolder: fileURLToPath3(new URL("./migrations", import.meta.url))
   });
   await seedContent();
 }

@@ -387,6 +387,27 @@ export declare const SendBookingReplyResponse: zod.ZodObject<{
     sentAt: string | null;
 }>;
 /**
+ * @summary Upload a featured product screenshot
+ */
+export declare const UploadProductImageResponse: zod.ZodObject<{
+    url: zod.ZodString;
+}, "strip", zod.ZodTypeAny, {
+    url: string;
+}, {
+    url: string;
+}>;
+/**
+ * @summary Get a featured product screenshot
+ */
+export declare const GetProductImageParams: zod.ZodObject<{
+    filename: zod.ZodString;
+}, "strip", zod.ZodTypeAny, {
+    filename: string;
+}, {
+    filename: string;
+}>;
+export declare const GetProductImageResponse: zod.ZodUnknown;
+/**
  * @summary Health check
  */
 export declare const HealthCheckResponse: zod.ZodObject<{
@@ -800,6 +821,7 @@ export declare const ListProductsResponseItem: zod.ZodObject<{
     category: zod.ZodString;
     status: zod.ZodString;
     features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    screenshots: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     url: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
 }, "strip", zod.ZodTypeAny, {
     status: string;
@@ -811,6 +833,7 @@ export declare const ListProductsResponseItem: zod.ZodObject<{
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
+    screenshots?: string[] | undefined;
 }, {
     status: string;
     id: string;
@@ -821,6 +844,7 @@ export declare const ListProductsResponseItem: zod.ZodObject<{
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
+    screenshots?: string[] | undefined;
 }>;
 export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     id: zod.ZodString;
@@ -831,6 +855,7 @@ export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     category: zod.ZodString;
     status: zod.ZodString;
     features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    screenshots: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     url: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
 }, "strip", zod.ZodTypeAny, {
     status: string;
@@ -842,6 +867,7 @@ export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
+    screenshots?: string[] | undefined;
 }, {
     status: string;
     id: string;
@@ -852,6 +878,7 @@ export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
+    screenshots?: string[] | undefined;
 }>, "many">;
 /**
  * @summary List client testimonials

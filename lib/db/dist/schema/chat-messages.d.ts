@@ -14,7 +14,7 @@ export declare const chatMessagesTable: import("drizzle-orm/pg-core").PgTableWit
             hasDefault: true;
             isPrimaryKey: true;
             isAutoincrement: false;
-            hasRuntimeDefault: false;
+            hasRuntimeDefault: true;
             enumValues: undefined;
             baseColumn: never;
             identity: undefined;

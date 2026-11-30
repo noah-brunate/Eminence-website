@@ -14,7 +14,7 @@ export declare const consultationBookingsTable: import("drizzle-orm/pg-core").Pg
             hasDefault: true;
             isPrimaryKey: true;
             isAutoincrement: false;
-            hasRuntimeDefault: false;
+            hasRuntimeDefault: true;
             enumValues: undefined;
             baseColumn: never;
             identity: undefined;
@@ -231,9 +231,9 @@ export declare const insertConsultationBookingSchema: z.ZodObject<{
     name: z.ZodString;
     email: z.ZodString;
     company: z.ZodString;
+    message: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     phone: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     topic: z.ZodString;
-    message: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     preferredAt: z.ZodDate;
     timezone: z.ZodString;
     status: z.ZodOptional<z.ZodString>;
