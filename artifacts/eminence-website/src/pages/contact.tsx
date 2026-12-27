@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React, { useState } from "react";
 import { useSubmitContact } from "@workspace/api-client-react";
@@ -68,7 +69,7 @@ export default function Contact() {
   return (
     <div className="w-full bg-slate-50 dark:bg-slate-950 min-h-screen">
       {/* Hero */}
-      <section className="pt-32 pb-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="contact" sectionKey="section-hero" className="pt-32 pb-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4 text-center max-w-3xl">
           <Reveal>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">
@@ -83,9 +84,9 @@ export default function Contact() {
             </p>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
-      <section className="py-24">
+      <CmsSection scope="contact" sectionKey="section-contact-information-and-form" className="py-24">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-8">
             {/* Contact Info */}
@@ -154,7 +155,7 @@ export default function Contact() {
             </div>
 
             {/* Form */}
-            <div className="lg:col-span-8">
+            <div id="send-message" className="lg:col-span-8 scroll-mt-28">
               <Reveal direction="left" className="h-full">
                 <div className="bg-white dark:bg-slate-900 p-8 md:p-12 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl h-full">
                   {isSuccess ? (
@@ -313,7 +314,7 @@ export default function Contact() {
             </div>
           </div>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

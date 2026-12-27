@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3.75in" height="2.25in" viewBox="0 0 1125 675">
+  <title>EMINENCE business card back, with 0.125 inch bleed</title>
+  <rect width="1125" height="675" fill="#F8F9FB"/>
+  <rect width="22" height="675" fill="#2563EB"/>
+  <g transform="translate(150 125)">
+    <g transform="translate(-7 -6) scale(.3)"><g fill="none" stroke-width="12"><ellipse cx="100" cy="100" rx="82" ry="29" stroke="#2563EB"/><ellipse cx="100" cy="100" rx="37" ry="80" stroke="#1F3864"/><path d="M67 65C73 33 85 20 100 20" stroke="#0F6E56"/></g><circle cx="100" cy="100" r="23" fill="#1F3864"/><path d="M18 100C18 116 55 129 100 129S182 116 182 100" fill="none" stroke="#2563EB" stroke-width="12"/></g>
+    <text x="66" y="37" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="43" font-weight="700" letter-spacing="1">EMINENCE</text>
+  </g>
+  <rect x="150" y="214" width="825" height="2" fill="#D8E0EB"/>
+  <text x="150" y="286" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="37" font-weight="700">NTWATWA CHRISTOPHER MAYANJA</text>
+  <text x="150" y="330" fill="#53647D" font-family="Inter, Arial, sans-serif" font-size="25" letter-spacing="1">Chief Executive Officer (CEO)</text>
+  <rect x="150" y="361" width="60" height="4" fill="#C08B2C"/>
+  <a href="mailto:christophermayanja@eminence.co.ug"><text x="150" y="419" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="29" font-weight="600">christophermayanja@eminence.co.ug</text></a>
+  <a href="tel:+256782559025"><text x="150" y="466" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="28">+256 782 559 025</text></a>
+  <a href="tel:+256702448256"><text x="150" y="509" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="28">+256 702 448 256</text></a>
+  <text x="150" y="566" fill="#53647D" font-family="Inter, Arial, sans-serif" font-size="22">Software Solutions · Cloud Hosting · Consultancy</text>
+</svg>

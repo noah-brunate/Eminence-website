@@ -30,7 +30,25 @@ process.env.NODE_ENV = "development";
 let server: ReturnType<typeof app.listen> | undefined;
 try {
   await migrate(db, { migrationsFolder: path.resolve("dist/migrations") });
+  const legacySoftwareCopy = Object.fromEntries(Object.entries(pageDefaults["services-software-solutions"]).map(([key, field]) => [key, field.value]));
+  await db.insert(siteContentTable).values({
+    kind: "pages", id: "services-software-solutions", published: true,
+    data: { ...legacySoftwareCopy, "001": "Draft custom capability" },
+    publishedData: { ...legacySoftwareCopy, "001": "Published custom capability" },
+  });
+  await db.insert(siteContentTable).values({
+    kind: "pages", id: "home", published: true,
+    data: { "003": "Our custom draft headline", "004": "One Solution at a Time.", "section-testimonials": "Hidden" },
+    publishedData: { "003": "Engineering the Future, ", "004": "Our custom published headline", "section-testimonials": "Hidden" },
+  });
   await seedContent();
+  const [upgradedHome] = await db.select().from(siteContentTable).where(eq(siteContentTable.id, "home"));
+  assert.equal(upgradedHome.data["003"], "Our custom draft headline");
+  assert.equal(upgradedHome.data["004"], pageDefaults.home["004"].value);
+  assert.equal(upgradedHome.publishedData!["003"], pageDefaults.home["003"].value);
+  assert.equal(upgradedHome.publishedData!["004"], "Our custom published headline");
+  assert.equal(upgradedHome.publishedData!["section-testimonials"], "Hidden");
+  assert.equal(upgradedHome.data["faq-1-question"], pageDefaults.home["faq-1-question"].value);
   const before = await db.select().from(siteContentTable);
   await seedContent();
   assert.equal(
@@ -70,6 +88,64 @@ try {
   assert.equal(res.status, 200);
   cookie = res.headers.get("set-cookie")!.split(";")[0];
   csrf = ((await res.json()) as { csrfToken: string }).csrfToken;
+  const pricingId = randomUUID();
+  const pricingProduct = { slug: "pricing-test", name: "Pricing test", tagline: "Test", description: "A product for pricing tests", category: "Business", status: "Live", features: [] };
+  let pricingVersion = 0;
+  async function pricingCommand(data: Record<string, unknown>, action: string, expected = 200) {
+    const response = await request(`/admin/content/products/${pricingId}`, "PUT", { data, action, version: pricingVersion });
+    assert.equal(response.status, expected);
+    if (expected === 200) pricingVersion = (await response.json() as { version: number }).version;
+  }
+  const publicPricing = async () => (await (await request("/products")).json() as Array<Record<string, unknown>>).find(p => p.id === pricingId);
+  await pricingCommand(pricingProduct, "publish");
+  assert.equal((await publicPricing())!.pricingVisibility, undefined, "Old products remain compatible");
+  await pricingCommand({ ...pricingProduct, pricingVisibility: "Shown", price: " " }, "publish", 400);
+  const withPrice = { ...pricingProduct, pricingVisibility: "Shown", price: "UGX 50,000 / month", pricingDetails: "Includes support" };
+  await pricingCommand(withPrice, "save");
+  assert.equal((await publicPricing())!.price, undefined, "Draft pricing stays private");
+  await pricingCommand(withPrice, "publish");
+  assert.equal((await publicPricing())!.price, withPrice.price);
+  await pricingCommand({ ...withPrice, pricingVisibility: "Hidden" }, "publish");
+  assert.equal((await publicPricing())!.pricingVisibility, "Hidden");
+  assert.equal((await publicPricing())!.price, withPrice.price, "Hiding retains pricing values");
+  assert.equal((await request(`/admin/content/products/${pricingId}`, "DELETE", { version: pricingVersion })).status, 200);
+  const capabilityList = async () => await (await request("/capabilities")).json() as Array<Record<string, unknown>>;
+  assert.equal((await capabilityList()).length, 6);
+  assert.equal((await capabilityList())[0].title, "Published custom capability");
+  const capabilityRows = await (await request("/admin/content/capabilities")).json() as Array<{ id: string; data: Record<string, unknown>; version: number }>;
+  assert.equal(capabilityRows[0].data.title, "Draft custom capability");
+  const capabilityId = randomUUID();
+  const capabilityData = { title: "API Development", description: "Custom API integrations for business systems.", icon: "Code" };
+  let capabilityVersion = 0;
+  const updateCapability = async (action: string, data: Record<string, unknown> = capabilityData) => {
+    const response = await request(`/admin/content/capabilities/${capabilityId}`, "PUT", {
+      data, version: capabilityVersion, action, position: 999,
+    });
+    assert.equal(response.status, 200);
+    capabilityVersion = (await response.json() as { version: number }).version;
+  };
+  await updateCapability("save");
+  assert.equal((await capabilityList()).length, 6, "Draft capability must not appear publicly");
+  await updateCapability("publish");
+  assert.equal((await capabilityList()).at(-1)!.title, "API Development", "Published priority controls order");
+  await updateCapability("save", { ...capabilityData, title: "Updated API Development" });
+  assert.equal((await capabilityList()).at(-1)!.title, "API Development", "Draft edit must stay private");
+  await updateCapability("publish", { ...capabilityData, title: "Updated API Development" });
+  assert.equal((await capabilityList()).at(-1)!.title, "Updated API Development");
+  const invalidCapability = await request(`/admin/content/capabilities/${capabilityId}`, "PUT", {
+    data: { ...capabilityData, icon: "UnknownIcon" }, version: capabilityVersion, action: "publish",
+  });
+  assert.equal(invalidCapability.status, 400);
+  await updateCapability("unpublish");
+  assert.equal((await capabilityList()).length, 6);
+  await updateCapability("publish");
+  const deletedCapability = await request(`/admin/content/capabilities/${capabilityId}`, "DELETE", { version: capabilityVersion });
+  assert.equal(deletedCapability.status, 200);
+  assert.equal((await capabilityList()).length, 6);
+  const seededCapability = capabilityRows[0];
+  assert.equal((await request(`/admin/content/capabilities/${seededCapability.id}`, "DELETE", { version: seededCapability.version })).status, 200);
+  await seedContent();
+  assert.equal((await capabilityList()).length, 5, "Restart must not restore deleted capabilities");
   res = await request("/admin/content/products");
   const rows = (await res.json()) as Array<{
     id: string;
@@ -181,6 +257,42 @@ try {
     ).about[key],
     "Updated company copy",
   );
+  // Existing page records have no visibility keys. Saving them must keep sections shown.
+  let home = pages.find((p) => p.id === "home")!;
+  res = await request("/admin/content/pages/home", "PUT", {
+    data: { ...home.data, "section-stats": "sometimes" },
+    version: home.version,
+    action: "publish",
+  });
+  assert.equal(res.status, 400);
+  res = await request("/admin/content/pages/home", "PUT", {
+    data: { ...home.data, "section-stats": "Hidden" },
+    version: home.version,
+    action: "save",
+  });
+  assert.equal(res.status, 200);
+  home = await res.json() as typeof row;
+  let publicPages = await (await request("/site/pages")).json();
+  assert.notEqual(publicPages.home["section-stats"], "Hidden", "Draft must not hide the live section");
+  res = await request("/admin/content/pages/home", "PUT", {
+    data: home.data,
+    version: home.version,
+    action: "publish",
+  });
+  assert.equal(res.status, 200);
+  home = await res.json() as typeof row;
+  publicPages = await (await request("/site/pages")).json();
+  assert.equal(publicPages.home["section-stats"], "Hidden");
+  assert.equal(publicPages.home["section-services-overview"], "Shown");
+  assert.equal(publicPages.home["008"], home.data["008"], "Hiding must preserve section copy");
+  res = await request("/admin/content/pages/home", "PUT", {
+    data: { ...home.data, "section-stats": "Shown" },
+    version: home.version,
+    action: "publish",
+  });
+  assert.equal(res.status, 200);
+  publicPages = await (await request("/site/pages")).json();
+  assert.equal(publicPages.home["section-stats"], "Shown");
   const [booking] = await db
     .insert(consultationBookingsTable)
     .values({
@@ -250,7 +362,7 @@ try {
   });
   assert.equal(denied.status, 403);
   console.log(
-    "PASS: repeatable seeding, non-overwriting edits, draft isolation, publish/unpublish/delete, ordering, version conflicts, fixed page fields, safe URLs, authenticated access, CSRF, SMTP failure, reply history, escaped email content and send idempotency. No real emails sent.",
+    "PASS: repeatable seeding, non-overwriting edits, draft isolation, publish/unpublish/delete, ordering, version conflicts, section visibility draft/publish/restore, fixed page fields, safe URLs, authenticated access, CSRF, SMTP failure, reply history, escaped email content and send idempotency. No real emails sent.",
   );
 } finally {
   if (server) {

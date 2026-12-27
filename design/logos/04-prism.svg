@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-labelledby="title">
+  <title id="title">EMINENCE prism logo</title>
+  <path d="M120 25L208 75V165L120 215L32 165V75Z" fill="#1F3864"/>
+  <path d="M120 48L184 84L120 120L56 84Z" fill="#2563EB"/>
+  <path d="M56 96L110 127V188L56 157Z" fill="#0F6E56"/>
+  <path d="M184 96L130 127V188L184 157Z" fill="#C08B2C"/>
+  <path d="M120 138L130 132V188L120 194L110 188V132Z" fill="#F8F9FB"/>
+  <text x="241" y="143" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="81" font-weight="700" letter-spacing="5">EMINENCE</text>
+  <text x="245" y="178" fill="#53647D" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="600" letter-spacing="4">BUILT WITH PRECISION</text>
+</svg>

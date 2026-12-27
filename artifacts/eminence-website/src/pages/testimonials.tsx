@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
 import { useListTestimonials } from "@workspace/api-client-react";
@@ -12,7 +13,7 @@ export default function Testimonials() {
   return (
     <div className="w-full bg-slate-50 dark:bg-slate-950 min-h-screen">
       {/* Hero */}
-      <section className="pt-32 pb-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="testimonials" sectionKey="section-hero" className="pt-32 pb-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4 text-center max-w-3xl">
           <Reveal>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">
@@ -29,10 +30,10 @@ export default function Testimonials() {
             </p>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Masonry Grid */}
-      <section className="py-24">
+      <CmsSection scope="testimonials" sectionKey="section-client-testimonials" className="py-24">
         <div className="container mx-auto px-4">
           {isLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
@@ -94,7 +95,7 @@ export default function Testimonials() {
             </StaggerChildren>
           )}
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

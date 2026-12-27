@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
 import { Reveal, StaggerChildren } from "@/components/animations";
@@ -14,7 +15,7 @@ export default function Products() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="pt-32 pb-20 md:pt-40 md:pb-24 bg-primary dark:bg-slate-950 text-white relative overflow-hidden">
+      <CmsSection scope="products" sectionKey="section-hero" className="pt-32 pb-20 md:pt-40 md:pb-24 bg-primary dark:bg-slate-950 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff12_1px,transparent_1px),linear-gradient(to_bottom,#ffffff12_1px,transparent_1px)] bg-[size:40px_40px]"></div>
         <div className="container mx-auto px-4 relative z-10">
           <Reveal>
@@ -32,10 +33,10 @@ export default function Products() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Product Grid */}
-      <section className="py-24 bg-slate-50 dark:bg-slate-900 min-h-[50vh]">
+      <CmsSection scope="products" sectionKey="section-product-grid" className="py-24 bg-slate-50 dark:bg-slate-900 min-h-[50vh]">
         <div className="container mx-auto px-4">
           {isLoading ? (
             <div className="grid md:grid-cols-2 gap-8">
@@ -100,7 +101,7 @@ export default function Products() {
             </StaggerChildren>
           )}
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

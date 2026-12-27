@@ -1,3 +1,5 @@
+import { liveProductFields } from "./live-product-fields";
+import { homeEnhancements } from "./home-enhancements";
 // Existing website copy. Seeded once; edits are stored in PostgreSQL.
 export const pageDefaults = {
   about: {
@@ -533,36 +535,38 @@ export const pageDefaults = {
     },
   },
   home: {
+    ...liveProductFields,
+    ...homeEnhancements,
     "001": {
       label: "+",
       value: "+",
       kind: "text",
     },
     "002": {
-      label: "Pioneering Enterprise Solutions",
-      value: "Pioneering Enterprise Solutions",
+      label: "Technology that works for your business",
+      value: "Technology that works for your business",
       kind: "text",
     },
     "003": {
       label: "Engineering the Future,",
-      value: "Engineering the Future, ",
+      value: "Build better systems. ",
       kind: "text",
     },
     "004": {
-      label: "One Solution at a Time.",
-      value: "One Solution at a Time.",
+      label: "Move your business forward.",
+      value: "Move your business forward.",
       kind: "text",
     },
     "005": {
       label:
         "Precision-engineered software, cloud infrastructure, and deep technical consultancy for co",
       value:
-        "Precision-engineered software, cloud infrastructure, and deep technical consultancy for companies scaling to the next level.",
+        "Custom software, dependable cloud hosting, and practical technology advice to simplify your operations and support your growth.",
       kind: "text",
     },
     "006": {
-      label: "Get Started",
-      value: "Get Started",
+      label: "Discuss Your Project",
+      value: "Discuss Your Project",
       kind: "text",
     },
     "007": {
@@ -611,7 +615,7 @@ export const pageDefaults = {
       label:
         "Bespoke enterprise applications, scalable architectures, and modern web platforms built fo",
       value:
-        "Bespoke enterprise applications, scalable architectures, and modern web platforms built for performance.",
+        "Replace manual work with custom applications, websites, and connected systems built around your team.",
       kind: "text",
     },
     "016": {
@@ -628,7 +632,7 @@ export const pageDefaults = {
       label:
         "High-availability infrastructure, seamless migrations, and managed DevOps for mission-crit",
       value:
-        "High-availability infrastructure, seamless migrations, and managed DevOps for mission-critical workloads.",
+        "Keep your applications running with cloud hosting, migration planning, and infrastructure management.",
       kind: "text",
     },
     "019": {
@@ -645,7 +649,7 @@ export const pageDefaults = {
       label:
         "Strategic tech leadership, architecture audits, and digital transformation roadmaps for sc",
       value:
-        "Strategic tech leadership, architecture audits, and digital transformation roadmaps for scale-ups.",
+        "Make informed technology decisions with architecture reviews, technical guidance, and a practical delivery roadmap.",
       kind: "text",
     },
     "022": {

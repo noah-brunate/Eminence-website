@@ -95,7 +95,7 @@ A professional tech company marketing and lead-generation website for EMINENCE �
 - After any OpenAPI spec change, always run `pnpm --filter @workspace/api-spec run codegen` before touching the frontend.
 - After adding new DB schema files, run `pnpm run typecheck:libs` before checking API server typecheck — otherwise module resolution fails.
 - Do NOT use `zod.email()` or `zod.int()` in the OpenAPI spec (format: email / type: integer) — this project uses Zod v3; use plain `type: string` and `type: number` instead.
-- `>` characters inside JSX text content must be escaped as `{'>'}`  — particularly in code snippet display elements.
+- `>` characters inside JSX text content must be escaped as `{'>'}` — particularly in code snippet display elements.
 - All DB writes go through the Express API server using the service-role pattern (no client-side DB access).
 
 ## Pointers
@@ -123,6 +123,20 @@ website. Collection records can be added, unpublished or deleted. Fixed pages
 cannot be added, hidden, reordered or deleted. Version checks prevent stale tabs
 from overwriting newer edits. Public queries refresh on focus and periodically
 within about a minute; publishing refreshes the current browser's query cache.
+
+To hide an entire section, open **Content → Page text & links → Home** (or
+another page). Under **Section visibility**, choose **Hidden** for the section
+(for example **Stats**) and click **Publish changes**. Choose **Shown** and
+publish to restore it. **Save draft** keeps visibility edits private. Existing
+content defaults to shown; hiding preserves its text and collection records.
+
+Software Solutions cards are managed under **Content → Capabilities**. Add or
+edit a title, description and icon, set display priority, then publish. Drafts
+stay private; unpublish hides a card and delete removes it. Each published card
+keeps its Get in touch link to the Send a Message form. An additive one-time seed
+imports the original six capabilities, including existing page-copy edits and
+drafts. Restarting does not overwrite edits or recreate deleted cards. The page
+text editor continues to manage headings and section visibility.
 Public page text uses existing copy as a fallback if the content API is unavailable.
 
 Blog article formatting supports paragraphs, `##`/`###` headings, `>` quotations,
@@ -155,3 +169,27 @@ account. It verifies migration/seeding, draft/public behavior, version conflicts
 validation, authentication/CSRF and response sending with mocked email transport.
 No real emails are sent. Run `pnpm --filter @workspace/api-server build` first so
 the test can use `dist/migrations`.
+
+## c-panel deployment
+
+- git push
+- In c-panel terminal, website/Eminence-website (git pull)
+- cp * -r ../../eminence-app
+- cp -rf artifacts/api-server/dist/public/* ../../public_html/
+- Restart the node server
+
+### Homepage enquiries and delivery information
+
+The Home page editor includes the four-step delivery process, five FAQ questions and answers, and the quick-contact label and link. The Delivery process and Frequently asked questions sections can each be shown or hidden through Section visibility. Save drafts and Publish using the existing CMS workflow. The default quick-contact action opens the Send Message form at `/contact#send-message`; the link can be changed in the editor.
+
+The `home-enquiries-v1` content upgrade fills new Home fields and replaces untouched original hero/service copy. It preserves customized draft and published text independently, along with existing visibility settings. Project enquiry links use `/contact#send-message`.
+
+### Live product showcase
+
+The homepage shows a Live Products section immediately after Featured Products. It includes only published products with status Live, using their description, first four features, website URL, and screenshots from the Products CMS tab. Screenshots support thumbnail selection and an enlarged view. Products without screenshots use a text layout; the section disappears if there are no live products. Publish a different status or unpublish a product to remove it from this section.
+
+Use Page text & links → Home to edit the section headings and button labels, or hide the entire section with Section visibility: Live products. Product ordering follows the Products collection order. The `home-live-products-v1` seed adds new text fields without replacing existing page edits.
+
+### Optional product pricing
+
+In CMS → Products, set Pricing visibility to Shown and enter Price with its currency and billing period. Pricing details can describe inclusions, setup fees, or other terms. Publish to display the pricing panel on the live product showcase and its product detail page. Pricing is hidden by default and never appears for Beta or Coming Soon products. Choose Hidden and publish to remove the panel while retaining your saved pricing. Existing products require no migration and display no pricing until configured.

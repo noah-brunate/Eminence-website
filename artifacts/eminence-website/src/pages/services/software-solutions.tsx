@@ -1,5 +1,7 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
+import { useListCapabilities } from "@workspace/api-client-react";
 import { Reveal, StaggerChildren } from "@/components/animations";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -10,66 +12,19 @@ import {
   Cpu,
   GitMerge,
   FastForward,
+  ArrowRight,
 } from "lucide-react";
 
 export default function SoftwareSolutions() {
   const copy = useSiteCopy("services-software-solutions");
 
-  const capabilities = [
-    {
-      icon: <Code className="w-6 h-6" />,
-      title: copy("001", "Enterprise Web Applications"),
-      description: copy(
-        "002",
-        "Complex, scalable web platforms built with React, Node.js, and modern distributed architectures.",
-      ),
-    },
-    {
-      icon: <Smartphone className="w-6 h-6" />,
-      title: copy("003", "Mobile Experiences"),
-      description: copy(
-        "004",
-        "Native and cross-platform mobile applications that deliver flawless performance on iOS and Android.",
-      ),
-    },
-    {
-      icon: <Layout className="w-6 h-6" />,
-      title: copy("005", "UX/UI System Design"),
-      description: copy(
-        "006",
-        "Comprehensive design systems that ensure consistency, accessibility, and delight across all touchpoints.",
-      ),
-    },
-    {
-      icon: <Cpu className="w-6 h-6" />,
-      title: copy("007", "System Integration"),
-      description: copy(
-        "008",
-        "Connecting disparate legacy systems into unified, modern APIs via GraphQL and REST.",
-      ),
-    },
-    {
-      icon: <GitMerge className="w-6 h-6" />,
-      title: copy("009", "Legacy Modernization"),
-      description: copy(
-        "010",
-        "Safe, systematic rewriting of outdated monoliths into modular, maintainable microservices.",
-      ),
-    },
-    {
-      icon: <FastForward className="w-6 h-6" />,
-      title: copy("011", "MVP Acceleration"),
-      description: copy(
-        "012",
-        "Rapid prototyping and development for startups needing to prove product-market fit quickly.",
-      ),
-    },
-  ];
+  const { data: capabilities, isPending: capabilitiesLoading, isError: capabilitiesError, refetch: retryCapabilities } = useListCapabilities();
+  const capabilityIcons = { Code, Smartphone, Layout, Cpu, GitMerge, FastForward };
 
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="pt-32 pb-24 md:pt-40 md:pb-32 bg-slate-50 dark:bg-slate-950 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="services-software-solutions" sectionKey="section-hero" className="pt-32 pb-24 md:pt-40 md:pb-32 bg-slate-50 dark:bg-slate-950 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
         <div className="absolute right-0 bottom-0 w-2/3 h-full opacity-5 pointer-events-none transform translate-x-1/4">
           <svg
             viewBox="0 0 200 200"
@@ -103,10 +58,11 @@ export default function SoftwareSolutions() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
+                  asChild
                   size="lg"
                   className="rounded-full bg-primary hover:bg-primary/90 text-white h-14 px-8 text-base shadow-lg shadow-primary/20"
                 >
-                  <Link href="/contact?service=software">
+                  <Link href="/contact?service=software#send-message">
                     {copy("017", "Start a Project")}
                   </Link>
                 </Button>
@@ -114,10 +70,10 @@ export default function SoftwareSolutions() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Philosophy */}
-      <section className="py-24 bg-white dark:bg-slate-900">
+      <CmsSection scope="services-software-solutions" sectionKey="section-software-services" className="py-24 bg-white dark:bg-slate-900">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <Reveal direction="right">
@@ -262,10 +218,10 @@ export default function SoftwareSolutions() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Capabilities */}
-      <section className="py-24 bg-slate-50 dark:bg-slate-950">
+      <CmsSection scope="services-software-solutions" sectionKey="section-development-process" className="py-24 bg-slate-50 dark:bg-slate-950">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -281,14 +237,25 @@ export default function SoftwareSolutions() {
             </div>
           </Reveal>
 
+          {capabilitiesLoading && (
+            <div role="status" aria-label="Loading capabilities" className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[1, 2, 3].map((key) => <div key={key} className="h-64 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />)}
+            </div>
+          )}
+          {capabilitiesError && (
+            <div role="alert" className="text-center">
+              <p className="mb-4">Capabilities could not be loaded.</p>
+              <Button variant="outline" onClick={() => retryCapabilities()}>Try again</Button>
+            </div>
+          )}
           <StaggerChildren className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {capabilities.map((item, i) => (
+            {capabilities?.map((item) => (
               <div
-                key={i}
+                key={item.id}
                 className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover-elevate transition-all"
               >
                 <div className="w-14 h-14 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-6 text-primary dark:text-accent border border-slate-100 dark:border-slate-700">
-                  {item.icon}
+                  {React.createElement(capabilityIcons[item.icon] ?? Code, { className: "w-6 h-6" })}
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
                   {item.title}
@@ -296,14 +263,22 @@ export default function SoftwareSolutions() {
                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                   {item.description}
                 </p>
+                <Link
+                  href="/contact?service=software#send-message"
+                  aria-label={`Get in touch about ${item.title}`}
+                  className="mt-6 inline-flex items-center gap-2 font-semibold text-primary hover:underline dark:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+                >
+                  Get in touch
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
             ))}
           </StaggerChildren>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Tech Stack Banner */}
-      <section className="py-20 bg-slate-900 border-y border-slate-800 overflow-hidden relative">
+      <CmsSection scope="services-software-solutions" sectionKey="section-technology-stack" className="py-20 bg-slate-900 border-y border-slate-800 overflow-hidden relative">
         <div className="container mx-auto px-4 relative z-10 text-center">
           <Reveal>
             <h3 className="text-slate-400 text-sm font-bold uppercase tracking-widest mb-10">
@@ -332,10 +307,10 @@ export default function SoftwareSolutions() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
       {/* CTA */}
-      <section className="py-24 bg-primary text-white text-center">
+      <CmsSection scope="services-software-solutions" sectionKey="section-call-to-action" className="py-24 bg-primary text-white text-center">
         <div className="container mx-auto px-4 max-w-3xl">
           <Reveal>
             <h2 className="text-3xl md:text-5xl font-bold mb-6">
@@ -352,13 +327,13 @@ export default function SoftwareSolutions() {
               size="lg"
               className="h-14 px-10 rounded-full bg-accent hover:bg-accent/90 text-white shadow-lg shadow-accent/20"
             >
-              <Link href="/contact?service=software">
+              <Link href="/contact?service=software#send-message">
                 {copy("071", "Discuss Your Project")}
               </Link>
             </Button>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import ArticleBody from "@/components/article-body";
 import { useSiteCopy } from "@/lib/site-content";
 import React, { useMemo } from "react";
@@ -46,7 +47,7 @@ export default function BlogPost() {
   return (
     <div className="w-full bg-white dark:bg-slate-900 min-h-screen">
       {/* Header */}
-      <section className="pt-32 pb-16 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="blog-post" sectionKey="section-article-header" className="pt-32 pb-16 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4 max-w-3xl">
           <Reveal>
             <Link
@@ -111,10 +112,10 @@ export default function BlogPost() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Content */}
-      <section className="py-16">
+      <CmsSection scope="blog-post" sectionKey="section-article-content" className="py-16">
         <div className="container mx-auto px-4 max-w-3xl">
           <Reveal delay={0.2}>
             <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
@@ -140,7 +141,7 @@ export default function BlogPost() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

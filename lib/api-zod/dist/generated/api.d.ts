@@ -7,6 +7,41 @@
  */
 import * as zod from 'zod';
 /**
+ * @summary List published software capabilities in display order
+ */
+export declare const ListCapabilitiesResponseItem: zod.ZodObject<{
+    id: zod.ZodString;
+    title: zod.ZodString;
+    description: zod.ZodString;
+    icon: zod.ZodEnum<["Code", "Smartphone", "Layout", "Cpu", "GitMerge", "FastForward"]>;
+}, "strip", zod.ZodTypeAny, {
+    id: string;
+    title: string;
+    description: string;
+    icon: "Code" | "Smartphone" | "Layout" | "Cpu" | "GitMerge" | "FastForward";
+}, {
+    id: string;
+    title: string;
+    description: string;
+    icon: "Code" | "Smartphone" | "Layout" | "Cpu" | "GitMerge" | "FastForward";
+}>;
+export declare const ListCapabilitiesResponse: zod.ZodArray<zod.ZodObject<{
+    id: zod.ZodString;
+    title: zod.ZodString;
+    description: zod.ZodString;
+    icon: zod.ZodEnum<["Code", "Smartphone", "Layout", "Cpu", "GitMerge", "FastForward"]>;
+}, "strip", zod.ZodTypeAny, {
+    id: string;
+    title: string;
+    description: string;
+    icon: "Code" | "Smartphone" | "Layout" | "Cpu" | "GitMerge" | "FastForward";
+}, {
+    id: string;
+    title: string;
+    description: string;
+    icon: "Code" | "Smartphone" | "Layout" | "Cpu" | "GitMerge" | "FastForward";
+}>, "many">;
+/**
  * Published copy for the fixed website pages.
  * @summary getSitePages
  */
@@ -104,8 +139,8 @@ export declare const ListContentRecordsResponseItem: zod.ZodObject<{
     version: zod.ZodNumber;
     updatedAt: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
-    kind: string;
     id: string;
+    kind: string;
     data: Record<string, unknown>;
     publishedData: Record<string, unknown> | null;
     published: boolean;
@@ -113,8 +148,8 @@ export declare const ListContentRecordsResponseItem: zod.ZodObject<{
     version: number;
     updatedAt: string;
 }, {
-    kind: string;
     id: string;
+    kind: string;
     data: Record<string, unknown>;
     publishedData: Record<string, unknown> | null;
     published: boolean;
@@ -132,8 +167,8 @@ export declare const ListContentRecordsResponse: zod.ZodArray<zod.ZodObject<{
     version: zod.ZodNumber;
     updatedAt: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
-    kind: string;
     id: string;
+    kind: string;
     data: Record<string, unknown>;
     publishedData: Record<string, unknown> | null;
     published: boolean;
@@ -141,8 +176,8 @@ export declare const ListContentRecordsResponse: zod.ZodArray<zod.ZodObject<{
     version: number;
     updatedAt: string;
 }, {
-    kind: string;
     id: string;
+    kind: string;
     data: Record<string, unknown>;
     publishedData: Record<string, unknown> | null;
     published: boolean;
@@ -158,11 +193,11 @@ export declare const SaveContentRecordParams: zod.ZodObject<{
     kind: zod.ZodString;
     id: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
-    kind: string;
     id: string;
+    kind: string;
 }, {
-    kind: string;
     id: string;
+    kind: string;
 }>;
 export declare const SaveContentRecordBody: zod.ZodObject<{
     data: zod.ZodRecord<zod.ZodString, zod.ZodUnknown>;
@@ -190,8 +225,8 @@ export declare const SaveContentRecordResponse: zod.ZodObject<{
     version: zod.ZodNumber;
     updatedAt: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
-    kind: string;
     id: string;
+    kind: string;
     data: Record<string, unknown>;
     publishedData: Record<string, unknown> | null;
     published: boolean;
@@ -199,8 +234,8 @@ export declare const SaveContentRecordResponse: zod.ZodObject<{
     version: number;
     updatedAt: string;
 }, {
-    kind: string;
     id: string;
+    kind: string;
     data: Record<string, unknown>;
     publishedData: Record<string, unknown> | null;
     published: boolean;
@@ -215,11 +250,11 @@ export declare const DeleteContentRecordParams: zod.ZodObject<{
     kind: zod.ZodString;
     id: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
-    kind: string;
     id: string;
+    kind: string;
 }, {
-    kind: string;
     id: string;
+    kind: string;
 }>;
 export declare const DeleteContentRecordBody: zod.ZodObject<{
     version: zod.ZodNumber;
@@ -258,10 +293,10 @@ export declare const ListBookingRepliesResponseItem: zod.ZodObject<{
     createdAt: zod.ZodString;
     sentAt: zod.ZodNullable<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
-    message: string;
-    status: string;
-    kind: string;
     id: string;
+    status: string;
+    message: string;
+    kind: string;
     bookingId: string;
     recipient: string;
     subject: string;
@@ -270,10 +305,10 @@ export declare const ListBookingRepliesResponseItem: zod.ZodObject<{
     createdAt: string;
     sentAt: string | null;
 }, {
-    message: string;
-    status: string;
-    kind: string;
     id: string;
+    status: string;
+    message: string;
+    kind: string;
     bookingId: string;
     recipient: string;
     subject: string;
@@ -295,10 +330,10 @@ export declare const ListBookingRepliesResponse: zod.ZodArray<zod.ZodObject<{
     createdAt: zod.ZodString;
     sentAt: zod.ZodNullable<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
-    message: string;
-    status: string;
-    kind: string;
     id: string;
+    status: string;
+    message: string;
+    kind: string;
     bookingId: string;
     recipient: string;
     subject: string;
@@ -307,10 +342,10 @@ export declare const ListBookingRepliesResponse: zod.ZodArray<zod.ZodObject<{
     createdAt: string;
     sentAt: string | null;
 }, {
-    message: string;
-    status: string;
-    kind: string;
     id: string;
+    status: string;
+    message: string;
+    kind: string;
     bookingId: string;
     recipient: string;
     subject: string;
@@ -337,15 +372,15 @@ export declare const SendBookingReplyBody: zod.ZodObject<{
     kind: zod.ZodEnum<["message", "confirm", "propose"]>;
     appointmentAt: zod.ZodOptional<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
+    id: string;
     message: string;
     kind: "message" | "confirm" | "propose";
-    id: string;
     subject: string;
     appointmentAt?: string | undefined;
 }, {
+    id: string;
     message: string;
     kind: "message" | "confirm" | "propose";
-    id: string;
     subject: string;
     appointmentAt?: string | undefined;
 }>;
@@ -362,10 +397,10 @@ export declare const SendBookingReplyResponse: zod.ZodObject<{
     createdAt: zod.ZodString;
     sentAt: zod.ZodNullable<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
-    message: string;
-    status: string;
-    kind: string;
     id: string;
+    status: string;
+    message: string;
+    kind: string;
     bookingId: string;
     recipient: string;
     subject: string;
@@ -374,10 +409,10 @@ export declare const SendBookingReplyResponse: zod.ZodObject<{
     createdAt: string;
     sentAt: string | null;
 }, {
-    message: string;
-    status: string;
-    kind: string;
     id: string;
+    status: string;
+    message: string;
+    kind: string;
     bookingId: string;
     recipient: string;
     subject: string;
@@ -568,9 +603,9 @@ export declare const ListBookingsResponseItem: zod.ZodObject<{
     createdAt: zod.ZodString;
     updatedAt: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
+    id: string;
     status: "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "spam";
     email: string;
-    id: string;
     updatedAt: string;
     createdAt: string;
     name: string;
@@ -582,9 +617,9 @@ export declare const ListBookingsResponseItem: zod.ZodObject<{
     phone?: string | null | undefined;
     internalNotes?: string | null | undefined;
 }, {
+    id: string;
     status: "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "spam";
     email: string;
-    id: string;
     updatedAt: string;
     createdAt: string;
     name: string;
@@ -611,9 +646,9 @@ export declare const ListBookingsResponse: zod.ZodArray<zod.ZodObject<{
     createdAt: zod.ZodString;
     updatedAt: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
+    id: string;
     status: "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "spam";
     email: string;
-    id: string;
     updatedAt: string;
     createdAt: string;
     name: string;
@@ -625,9 +660,9 @@ export declare const ListBookingsResponse: zod.ZodArray<zod.ZodObject<{
     phone?: string | null | undefined;
     internalNotes?: string | null | undefined;
 }, {
+    id: string;
     status: "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "spam";
     email: string;
-    id: string;
     updatedAt: string;
     createdAt: string;
     name: string;
@@ -675,9 +710,9 @@ export declare const UpdateBookingResponse: zod.ZodObject<{
     createdAt: zod.ZodString;
     updatedAt: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
+    id: string;
     status: "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "spam";
     email: string;
-    id: string;
     updatedAt: string;
     createdAt: string;
     name: string;
@@ -689,9 +724,9 @@ export declare const UpdateBookingResponse: zod.ZodObject<{
     phone?: string | null | undefined;
     internalNotes?: string | null | undefined;
 }, {
+    id: string;
     status: "new" | "contacted" | "scheduled" | "completed" | "cancelled" | "spam";
     email: string;
-    id: string;
     updatedAt: string;
     createdAt: string;
     name: string;
@@ -735,20 +770,20 @@ export declare const ListRolesResponseItem: zod.ZodObject<{
     description: zod.ZodString;
     postedAt: zod.ZodOptional<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
-    type: string;
     id: string;
     title: string;
+    description: string;
+    type: string;
     department: string;
     location: string;
-    description: string;
     postedAt?: string | undefined;
 }, {
-    type: string;
     id: string;
     title: string;
+    description: string;
+    type: string;
     department: string;
     location: string;
-    description: string;
     postedAt?: string | undefined;
 }>;
 export declare const ListRolesResponse: zod.ZodArray<zod.ZodObject<{
@@ -760,20 +795,20 @@ export declare const ListRolesResponse: zod.ZodArray<zod.ZodObject<{
     description: zod.ZodString;
     postedAt: zod.ZodOptional<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
-    type: string;
     id: string;
     title: string;
+    description: string;
+    type: string;
     department: string;
     location: string;
-    description: string;
     postedAt?: string | undefined;
 }, {
-    type: string;
     id: string;
     title: string;
+    description: string;
+    type: string;
     department: string;
     location: string;
-    description: string;
     postedAt?: string | undefined;
 }>, "many">;
 /**
@@ -822,29 +857,38 @@ export declare const ListProductsResponseItem: zod.ZodObject<{
     status: zod.ZodString;
     features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     screenshots: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    pricingVisibility: zod.ZodOptional<zod.ZodNullable<zod.ZodUnion<[zod.ZodLiteral<"Hidden">, zod.ZodLiteral<"Shown">, zod.ZodLiteral<null>]>>>;
+    price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    pricingDetails: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
     url: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
 }, "strip", zod.ZodTypeAny, {
-    status: string;
     id: string;
-    name: string;
     description: string;
+    status: string;
+    name: string;
     slug: string;
     tagline: string;
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
     screenshots?: string[] | undefined;
+    pricingVisibility?: "Hidden" | "Shown" | null | undefined;
+    price?: string | null | undefined;
+    pricingDetails?: string | null | undefined;
 }, {
-    status: string;
     id: string;
-    name: string;
     description: string;
+    status: string;
+    name: string;
     slug: string;
     tagline: string;
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
     screenshots?: string[] | undefined;
+    pricingVisibility?: "Hidden" | "Shown" | null | undefined;
+    price?: string | null | undefined;
+    pricingDetails?: string | null | undefined;
 }>;
 export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     id: zod.ZodString;
@@ -856,29 +900,38 @@ export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     status: zod.ZodString;
     features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     screenshots: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    pricingVisibility: zod.ZodOptional<zod.ZodNullable<zod.ZodUnion<[zod.ZodLiteral<"Hidden">, zod.ZodLiteral<"Shown">, zod.ZodLiteral<null>]>>>;
+    price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    pricingDetails: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
     url: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
 }, "strip", zod.ZodTypeAny, {
-    status: string;
     id: string;
-    name: string;
     description: string;
+    status: string;
+    name: string;
     slug: string;
     tagline: string;
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
     screenshots?: string[] | undefined;
+    pricingVisibility?: "Hidden" | "Shown" | null | undefined;
+    price?: string | null | undefined;
+    pricingDetails?: string | null | undefined;
 }, {
-    status: string;
     id: string;
-    name: string;
     description: string;
+    status: string;
+    name: string;
     slug: string;
     tagline: string;
     category: string;
     url?: string | null | undefined;
     features?: string[] | undefined;
     screenshots?: string[] | undefined;
+    pricingVisibility?: "Hidden" | "Shown" | null | undefined;
+    price?: string | null | undefined;
+    pricingDetails?: string | null | undefined;
 }>, "many">;
 /**
  * @summary List client testimonials

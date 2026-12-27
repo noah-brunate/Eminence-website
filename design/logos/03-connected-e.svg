@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-labelledby="title">
+  <title id="title">EMINENCE connected E logo</title>
+  <rect x="35" y="35" width="170" height="170" rx="28" fill="#0F6E56"/>
+  <path d="M79 75V165M79 78H153M79 120H141M79 162H153" fill="none" stroke="white" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="161" cy="78" r="11" fill="#C08B2C"/>
+  <circle cx="149" cy="120" r="11" fill="#C08B2C"/>
+  <circle cx="161" cy="162" r="11" fill="#C08B2C"/>
+  <text x="239" y="144" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="81" font-weight="700" letter-spacing="5">EMINENCE</text>
+  <text x="243" y="178" fill="#0F6E56" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="650" letter-spacing="4">SOFTWARE  ·  CLOUD  ·  CONSULTANCY</text>
+</svg>

@@ -1,3 +1,6 @@
+import { LiveProducts } from "@/components/live-products";
+import { HomeProcess, HomeFaq, HomeQuickContact } from "@/components/home-enquiries";
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
 import { motion } from "framer-motion";
@@ -117,7 +120,7 @@ export default function Home() {
       icon: Code,
       iconStyle: "bg-primary/10 text-primary dark:bg-primary/20 dark:text-accent",
       title: copy("014", "Software Solutions"),
-      description: copy("015", "Bespoke enterprise applications, scalable architectures, and modern web platforms built for performance."),
+      description: copy("015", "Replace manual work with custom applications, websites, and connected systems built around your team."),
       action: copy("016", "Learn more"),
       actionStyle: "text-accent",
     },
@@ -128,7 +131,7 @@ export default function Home() {
       icon: Server,
       iconStyle: "bg-teal-500/10 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400",
       title: copy("017", "Cloud Hosting"),
-      description: copy("018", "High-availability infrastructure, seamless migrations, and managed DevOps for mission-critical workloads."),
+      description: copy("018", "Keep your applications running with cloud hosting, migration planning, and infrastructure management."),
       action: copy("019", "Learn more"),
       actionStyle: "text-teal-600 dark:text-teal-400",
     },
@@ -139,7 +142,7 @@ export default function Home() {
       icon: Building,
       iconStyle: "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400",
       title: copy("020", "Consultancy"),
-      description: copy("021", "Strategic tech leadership, architecture audits, and digital transformation roadmaps for scale-ups."),
+      description: copy("021", "Make informed technology decisions with architecture reviews, technical guidance, and a practical delivery roadmap."),
       action: copy("022", "Learn more"),
       actionStyle: "text-amber-600 dark:text-amber-400",
     },
@@ -156,12 +159,12 @@ export default function Home() {
     },
   ];
 
-  console.log("** Current products data type:", typeof products, products);
+
 
   return (
     <div className="flex flex-col w-full">
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-primary dark:bg-slate-950">
+      <CmsSection scope="home" sectionKey="section-hero" className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-primary dark:bg-slate-950">
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]"></div>
           <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-accent opacity-20 blur-[100px]"></div>
@@ -172,16 +175,16 @@ export default function Home() {
             <Reveal>
               <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-white backdrop-blur-md mb-8">
                 <span className="flex h-2 w-2 rounded-full bg-accent mr-2 animate-pulse"></span>
-                {copy("002", "Pioneering Enterprise Solutions")}
+                {copy("002", "Technology that works for your business")}
               </div>
             </Reveal>
 
             <Reveal delay={0.1}>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-white tracking-tight leading-[1.1] mb-6">
-                {copy("003", "Engineering the Future, ")}
+                {copy("003", "Build better systems. ")}
                 <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-blue-400 to-teal-400">
-                  {copy("004", "One Solution at a Time.")}
+                  {copy("004", "Move your business forward.")}
                 </span>
               </h1>
             </Reveal>
@@ -190,7 +193,7 @@ export default function Home() {
               <p className="text-xl md:text-2xl text-slate-300 mb-10 max-w-2xl mx-auto font-light leading-relaxed">
                 {copy(
                   "005",
-                  "Precision-engineered software, cloud infrastructure, and deep technical consultancy for companies scaling to the next level.",
+                  "Custom software, dependable cloud hosting, and practical technology advice to simplify your operations and support your growth.",
                 )}
               </p>
             </Reveal>
@@ -202,7 +205,7 @@ export default function Home() {
                   size="lg"
                   className="h-14 px-8 rounded-full text-base bg-accent hover:bg-accent/90 text-white w-full sm:w-auto shadow-lg shadow-accent/25"
                 >
-                  <Link href="/contact">{copy("006", "Get Started")}</Link>
+                  <Link href="/contact#send-message">{copy("006", "Discuss Your Project")}</Link>
                 </Button>
                 <Button
                   asChild
@@ -214,15 +217,16 @@ export default function Home() {
                 </Button>
               </div>
             </Reveal>
+            <HomeQuickContact />
           </div>
         </div>
 
         {/* Animated wave bottom divider */}
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-background to-transparent z-10"></div>
-      </section>
+      </CmsSection>
 
       {/* Stats Bar */}
-      <section className="py-12 -mt-10 relative z-20">
+      <CmsSection scope="home" sectionKey="section-stats" className="py-12 -mt-10 relative z-20">
         <div className="container mx-auto px-4">
           {statsLoading ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
@@ -254,10 +258,10 @@ export default function Home() {
             </div>
           )}
         </div>
-      </section>
+      </CmsSection>
 
       {/* Services Overview */}
-      <section
+      <CmsSection scope="home" sectionKey="section-services-overview"
         id="services"
         className="scroll-mt-20 py-24 bg-slate-50 dark:bg-slate-900/50"
       >
@@ -311,10 +315,12 @@ export default function Home() {
             })}
           </StaggerChildren>
         </div>
-      </section>
+      </CmsSection>
+
+      <HomeProcess />
 
       {/* Featured Products */}
-      <section className="py-24 overflow-hidden bg-white dark:bg-slate-950">
+      <CmsSection scope="home" sectionKey="section-featured-products" className="py-24 overflow-hidden bg-white dark:bg-slate-950">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
@@ -367,10 +373,12 @@ export default function Home() {
             )
           )}
         </div>
-      </section>
+      </CmsSection>
+
+      <LiveProducts products={products} isLoading={productsLoading} />
 
       {/* Testimonials highlight */}
-      <section className="py-24 bg-slate-50 dark:bg-slate-900/30">
+      <CmsSection scope="home" sectionKey="section-testimonials" className="py-24 bg-slate-50 dark:bg-slate-900/30">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="text-center mb-16">
@@ -436,10 +444,10 @@ export default function Home() {
             </StaggerChildren>
           )}
         </div>
-      </section>
+      </CmsSection>
 
       {/* Blog Preview */}
-      <section className="py-24 bg-white dark:bg-slate-950 border-t border-slate-100 dark:border-slate-900">
+      <CmsSection scope="home" sectionKey="section-blog-preview" className="py-24 bg-white dark:bg-slate-950 border-t border-slate-100 dark:border-slate-900">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
@@ -505,10 +513,12 @@ export default function Home() {
             </StaggerChildren>
           )}
         </div>
-      </section>
+      </CmsSection>
+
+      <HomeFaq />
 
       {/* CTA Banner */}
-      <section className="py-24 relative overflow-hidden bg-primary dark:bg-primary">
+      <CmsSection scope="home" sectionKey="section-call-to-action" className="py-24 relative overflow-hidden bg-primary dark:bg-primary">
         <div className="absolute inset-0 z-0 opacity-10">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:40px_40px]"></div>
         </div>
@@ -529,7 +539,7 @@ export default function Home() {
                 size="lg"
                 className="h-14 px-8 rounded-full text-base bg-white text-primary hover:bg-slate-100 w-full sm:w-auto"
               >
-                <Link href="/contact">{copy("042", "Talk to an Expert")}</Link>
+                <Link href="/contact#send-message">{copy("042", "Talk to an Expert")}</Link>
               </Button>
               <Button
                 asChild
@@ -544,7 +554,7 @@ export default function Home() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

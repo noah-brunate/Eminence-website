@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-labelledby="title">
+  <title id="title">EMINENCE signature E logo</title>
+  <rect x="34" y="34" width="172" height="172" rx="34" fill="#1F3864"/>
+  <path d="M79 80H161V98H79ZM79 111H145V129H79ZM79 142H161V160H79Z" fill="white"/>
+  <rect x="79" y="171" width="44" height="7" rx="3.5" fill="#C08B2C"/>
+  <text x="238" y="139" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="78" font-weight="750" letter-spacing="5">EMINENCE</text>
+  <text x="242" y="177" fill="#53647D" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="600" letter-spacing="5">ENGINEERING THE FUTURE</text>
+</svg>

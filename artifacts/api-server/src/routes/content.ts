@@ -2,6 +2,7 @@ import { Router } from "express";
 import { publicRecords } from "./site-content";
 const router = Router();
 for (const [path, kind] of Object.entries({
+  "/capabilities": "capabilities",
   "/products": "products",
   "/testimonials": "testimonials",
   "/blog/posts": "posts",

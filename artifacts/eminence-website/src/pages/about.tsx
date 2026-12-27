@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
 import { Reveal, StaggerChildren } from "@/components/animations";
@@ -46,7 +47,7 @@ export default function About() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="pt-32 pb-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="about" sectionKey="section-hero" className="pt-32 pb-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="max-w-4xl">
@@ -66,10 +67,10 @@ export default function About() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Story */}
-      <section className="py-24 bg-white dark:bg-slate-900">
+      <CmsSection scope="about" sectionKey="section-our-story" className="py-24 bg-white dark:bg-slate-900">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-16 lg:gap-24 items-center">
             <Reveal direction="right">
@@ -133,10 +134,10 @@ export default function About() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Values */}
-      <section className="py-24 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800">
+      <CmsSection scope="about" sectionKey="section-company-values" className="py-24 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -171,10 +172,10 @@ export default function About() {
             ))}
           </StaggerChildren>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Team CTA */}
-      <section className="py-24 bg-primary dark:bg-slate-900 text-white text-center">
+      <CmsSection scope="about" sectionKey="section-team-call-to-action" className="py-24 bg-primary dark:bg-slate-900 text-white text-center">
         <div className="container mx-auto px-4 max-w-4xl">
           <Reveal>
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
@@ -198,7 +199,7 @@ export default function About() {
             </Button>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

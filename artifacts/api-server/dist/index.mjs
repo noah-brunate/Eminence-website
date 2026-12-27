@@ -27,6 +27,13 @@ import { Router } from "express";
 
 // ../../lib/api-zod/src/generated/api.ts
 import * as zod from "zod";
+var ListCapabilitiesResponseItem = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "icon": zod.enum(["Code", "Smartphone", "Layout", "Cpu", "GitMerge", "FastForward"])
+});
+var ListCapabilitiesResponse = zod.array(ListCapabilitiesResponseItem);
 var GetSitePagesResponse = zod.record(zod.string(), zod.record(zod.string(), zod.string()));
 var GetContentSchemaResponse = zod.object({
   "collections": zod.record(zod.string(), zod.array(zod.object({
@@ -269,6 +276,9 @@ var ListProductsResponseItem = zod.object({
   "status": zod.string().describe("Live, Beta, Coming Soon"),
   "features": zod.array(zod.string()).optional(),
   "screenshots": zod.array(zod.string()).optional().describe("Product screenshot URLs, with the first used on featured cards"),
+  "pricingVisibility": zod.union([zod.literal("Hidden"), zod.literal("Shown"), zod.literal(null)]).nullish().describe("Pricing is hidden unless explicitly set to Shown"),
+  "price": zod.string().nullish().describe("Display price including currency and billing period"),
+  "pricingDetails": zod.string().nullish().describe("Optional pricing terms or inclusions"),
   "url": zod.string().nullish()
 });
 var ListProductsResponse = zod.array(ListProductsResponseItem);
@@ -830,6 +840,194 @@ adminAuthRouter.post("/admin/logout", requireAdmin, (req, res) => {
 // src/lib/content-model.ts
 import { z } from "zod";
 
+// src/data/live-product-fields.ts
+var liveProductFields = {
+  "live-products-eyebrow": {
+    "label": "Live products: eyebrow",
+    "value": "Available now",
+    "kind": "text"
+  },
+  "live-products-heading": {
+    "label": "Live products: heading",
+    "value": "Explore our live products.",
+    "kind": "text"
+  },
+  "live-products-intro": {
+    "label": "Live products: introduction",
+    "value": "Take a closer look at the products you can use today. Explore what they do, browse their screens, and find the right fit for your business.",
+    "kind": "text"
+  },
+  "live-products-enlarge": {
+    "label": "Live products: enlarge button",
+    "value": "Enlarge screenshot",
+    "kind": "text"
+  },
+  "live-products-screenshot": {
+    "label": "Live products: screenshot label",
+    "value": "Product screenshot",
+    "kind": "text"
+  },
+  "live-products-loading": {
+    "label": "Live products: loading label",
+    "value": "Loading live products\u2026",
+    "kind": "text"
+  },
+  "live-products-status": {
+    "label": "Live products: status badge",
+    "value": "Live",
+    "kind": "text"
+  },
+  "live-products-visit": {
+    "label": "Live products: website button",
+    "value": "Visit Website",
+    "kind": "text"
+  },
+  "live-products-details": {
+    "label": "Live products: details button",
+    "value": "Explore Product",
+    "kind": "text"
+  },
+  "live-products-new-tab": {
+    "label": "Live products: new tab label",
+    "value": "opens in a new tab",
+    "kind": "text"
+  }
+};
+
+// src/data/home-enhancements.ts
+var homeEnhancements = {
+  "process-heading": {
+    "label": "Delivery process: heading",
+    "value": "From your first idea to a working solution.",
+    "kind": "text"
+  },
+  "process-intro": {
+    "label": "Delivery process: introduction",
+    "value": "A clear path through discovery, design, development, and launch, with room for your feedback along the way.",
+    "kind": "text"
+  },
+  "process-1-title": {
+    "label": "Step 1: title",
+    "value": "Define the problem",
+    "kind": "text"
+  },
+  "process-1-body": {
+    "label": "Step 1: description",
+    "value": "Tell us what slows your business down. Together, we identify your users, priorities, and what success should look like.",
+    "kind": "text"
+  },
+  "process-2-title": {
+    "label": "Step 2: title",
+    "value": "Shape the solution",
+    "kind": "text"
+  },
+  "process-2-body": {
+    "label": "Step 2: description",
+    "value": "Agree the scope and delivery plan, then review designs or a prototype before development moves forward.",
+    "kind": "text"
+  },
+  "process-3-title": {
+    "label": "Step 3: title",
+    "value": "Build and review",
+    "kind": "text"
+  },
+  "process-3-body": {
+    "label": "Step 3: description",
+    "value": "Develop in focused stages, review progress together, and test the workflows that matter to your business.",
+    "kind": "text"
+  },
+  "process-4-title": {
+    "label": "Step 4: title",
+    "value": "Launch and hand over",
+    "kind": "text"
+  },
+  "process-4-body": {
+    "label": "Step 4: description",
+    "value": "Prepare for deployment, documentation, and team onboarding. Agree ongoing support and improvements around your needs.",
+    "kind": "text"
+  },
+  "faq-heading": {
+    "label": "FAQ: heading",
+    "value": "Before we build, a few answers.",
+    "kind": "text"
+  },
+  "faq-intro": {
+    "label": "FAQ: introduction",
+    "value": "Have a different question? Send us a message and tell us what you have in mind.",
+    "kind": "text"
+  },
+  "faq-1-question": {
+    "label": "FAQ 1: question",
+    "value": "Can we start with a small project?",
+    "kind": "text"
+  },
+  "faq-1-answer": {
+    "label": "FAQ 1: answer",
+    "value": "Yes. Share your most pressing need and we can discuss a focused first phase, prototype, or technical consultation. Scope, pricing, and timing are agreed before work begins.",
+    "kind": "text"
+  },
+  "faq-2-question": {
+    "label": "FAQ 2: question",
+    "value": "Can you work with our existing systems?",
+    "kind": "text"
+  },
+  "faq-2-answer": {
+    "label": "FAQ 2: answer",
+    "value": "We can assess your current software, hosting, and integration needs. Recommendations depend on the tools you use, available access, and the changes your business requires.",
+    "kind": "text"
+  },
+  "faq-3-question": {
+    "label": "FAQ 3: question",
+    "value": "How much will my project cost?",
+    "kind": "text"
+  },
+  "faq-3-answer": {
+    "label": "FAQ 3: answer",
+    "value": "Cost depends on the features, integrations, complexity, and support you need. Send us a brief with your goals, budget range, and preferred timeline so we can discuss a suitable scope and estimate.",
+    "kind": "text"
+  },
+  "faq-4-question": {
+    "label": "FAQ 4: question",
+    "value": "What happens after launch?",
+    "kind": "text"
+  },
+  "faq-4-answer": {
+    "label": "FAQ 4: answer",
+    "value": "We discuss handover, training, maintenance, and hosting during planning. The support included in your project and any ongoing services are defined in your agreement.",
+    "kind": "text"
+  },
+  "faq-5-question": {
+    "label": "FAQ 5: question",
+    "value": "Can I try a Beta or Coming Soon product?",
+    "kind": "text"
+  },
+  "faq-5-answer": {
+    "label": "FAQ 5: answer",
+    "value": "Beta products may have limited access and features that are still being refined. Coming Soon products are in development. Use Send Message on the product page to ask about availability and participation.",
+    "kind": "text"
+  },
+  "quick-contact-label": {
+    "label": "Quick contact: button label",
+    "value": "Send Message",
+    "kind": "text"
+  },
+  "quick-contact-url": {
+    "label": "Quick contact: message link",
+    "value": "/contact#send-message",
+    "kind": "link"
+  },
+  "quick-contact-note": {
+    "label": "Quick contact: supporting text",
+    "value": "Have a project in mind? Send us a message.",
+    "kind": "text"
+  },
+  "faq-contact-label": {
+    "label": "FAQ: contact button",
+    "value": "Ask us a question",
+    "kind": "text"
+  }
+};
+
 // src/data/page-defaults.ts
 var pageDefaults = {
   about: {
@@ -1333,34 +1531,36 @@ var pageDefaults = {
     }
   },
   home: {
+    ...liveProductFields,
+    ...homeEnhancements,
     "001": {
       label: "+",
       value: "+",
       kind: "text"
     },
     "002": {
-      label: "Pioneering Enterprise Solutions",
-      value: "Pioneering Enterprise Solutions",
+      label: "Technology that works for your business",
+      value: "Technology that works for your business",
       kind: "text"
     },
     "003": {
       label: "Engineering the Future,",
-      value: "Engineering the Future, ",
+      value: "Build better systems. ",
       kind: "text"
     },
     "004": {
-      label: "One Solution at a Time.",
-      value: "One Solution at a Time.",
+      label: "Move your business forward.",
+      value: "Move your business forward.",
       kind: "text"
     },
     "005": {
       label: "Precision-engineered software, cloud infrastructure, and deep technical consultancy for co",
-      value: "Precision-engineered software, cloud infrastructure, and deep technical consultancy for companies scaling to the next level.",
+      value: "Custom software, dependable cloud hosting, and practical technology advice to simplify your operations and support your growth.",
       kind: "text"
     },
     "006": {
-      label: "Get Started",
-      value: "Get Started",
+      label: "Discuss Your Project",
+      value: "Discuss Your Project",
       kind: "text"
     },
     "007": {
@@ -1405,7 +1605,7 @@ var pageDefaults = {
     },
     "015": {
       label: "Bespoke enterprise applications, scalable architectures, and modern web platforms built fo",
-      value: "Bespoke enterprise applications, scalable architectures, and modern web platforms built for performance.",
+      value: "Replace manual work with custom applications, websites, and connected systems built around your team.",
       kind: "text"
     },
     "016": {
@@ -1420,7 +1620,7 @@ var pageDefaults = {
     },
     "018": {
       label: "High-availability infrastructure, seamless migrations, and managed DevOps for mission-crit",
-      value: "High-availability infrastructure, seamless migrations, and managed DevOps for mission-critical workloads.",
+      value: "Keep your applications running with cloud hosting, migration planning, and infrastructure management.",
       kind: "text"
     },
     "019": {
@@ -1435,7 +1635,7 @@ var pageDefaults = {
     },
     "021": {
       label: "Strategic tech leadership, architecture audits, and digital transformation roadmaps for sc",
-      value: "Strategic tech leadership, architecture audits, and digital transformation roadmaps for scale-ups.",
+      value: "Make informed technology decisions with architecture reviews, technical guidance, and a practical delivery roadmap.",
       kind: "text"
     },
     "022": {
@@ -3015,6 +3215,77 @@ var pageDefaults = {
   }
 };
 
+// src/data/section-fields.ts
+var sectionFields = {
+  "products": {
+    "section-hero": "Hero",
+    "section-product-grid": "Product grid"
+  },
+  "about": {
+    "section-hero": "Hero",
+    "section-our-story": "Our story",
+    "section-company-values": "Company values",
+    "section-team-call-to-action": "Team call to action"
+  },
+  "careers": {
+    "section-hero": "Hero",
+    "section-perks-and-open-roles": "Perks and open roles"
+  },
+  "testimonials": {
+    "section-hero": "Hero",
+    "section-client-testimonials": "Client testimonials"
+  },
+  "blog": {
+    "section-hero": "Hero",
+    "section-featured-article": "Featured article",
+    "section-articles": "Articles",
+    "section-newsletter": "Newsletter"
+  },
+  "blog-post": {
+    "section-article-header": "Article header",
+    "section-article-content": "Article content"
+  },
+  "contact": {
+    "section-hero": "Hero",
+    "section-contact-information-and-form": "Contact information and form"
+  },
+  "product-detail": {
+    "section-product-hero": "Product hero",
+    "section-screenshots": "Screenshots",
+    "section-product-details": "Product details"
+  },
+  "home": {
+    "section-hero": "Hero",
+    "section-delivery-process": "Delivery process",
+    "section-faq": "Frequently asked questions",
+    "section-stats": "Stats",
+    "section-services-overview": "Services overview",
+    "section-featured-products": "Featured products",
+    "section-live-products": "Live products",
+    "section-testimonials": "Testimonials",
+    "section-blog-preview": "Blog preview",
+    "section-call-to-action": "Call to action"
+  },
+  "services-consultancy": {
+    "section-hero": "Hero",
+    "section-consultancy-services": "Consultancy services",
+    "section-book-a-consultation": "Book a consultation"
+  },
+  "services-software-solutions": {
+    "section-hero": "Hero",
+    "section-software-services": "Software services",
+    "section-development-process": "Development process",
+    "section-technology-stack": "Technology stack",
+    "section-call-to-action": "Call to action"
+  },
+  "services-cloud-hosting": {
+    "section-hero": "Hero",
+    "section-hosting-plans": "Hosting plans",
+    "section-infrastructure": "Infrastructure",
+    "section-call-to-action": "Call to action"
+  }
+};
+
 // src/lib/content-model.ts
 var field = (key, type = "text", required = true, choices) => ({
   key,
@@ -3024,6 +3295,11 @@ var field = (key, type = "text", required = true, choices) => ({
   choices
 });
 var contentFields = {
+  capabilities: [
+    field("title"),
+    field("description", "long"),
+    field("icon", "choice", true, ["Code", "Smartphone", "Layout", "Cpu", "GitMerge", "FastForward"])
+  ],
   products: [
     field("slug"),
     field("name"),
@@ -3033,7 +3309,10 @@ var contentFields = {
     field("status", "choice", true, ["Live", "Beta", "Coming Soon"]),
     field("features", "list"),
     field("screenshots", "list", false),
-    field("url", "link", false)
+    field("url", "link", false),
+    field("pricingVisibility", "choice", false, ["Hidden", "Shown"]),
+    field("price", "text", false),
+    field("pricingDetails", "long", false)
   ],
   posts: [
     field("slug"),
@@ -3070,17 +3349,24 @@ var contentFields = {
     "satisfactionRate"
   ].map((key) => field(key, "number"))
 };
-var safeLink = (value) => !/[\u0000-\u0020]/.test(value) && (/^https?:\/\/[^/]+/i.test(value) || /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || /^tel:\+?[\d()-]+$/.test(value) || value === "#");
+var safeLink = (value) => !/[\u0000-\u0020]/.test(value) && (/^https?:\/\/[^/]+/i.test(value) || /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || /^tel:\+?[\d()-]+$/.test(value) || value === "/contact#send-message" || value === "#");
 function fieldsFor(kind, id) {
   if (kind !== "pages") return contentFields[kind];
   const fields = pageDefaults[id];
   if (!fields) return void 0;
-  return Object.entries(fields).map(([key, data]) => ({
+  const visibility = Object.entries(sectionFields[id] ?? {}).map(([key, label]) => ({
+    key,
+    label: `Section visibility: ${label}`,
+    type: "choice",
+    choices: ["Shown", "Hidden"],
+    required: false
+  }));
+  return [...visibility, ...Object.entries(fields).map(([key, data]) => ({
     key,
     label: data.label,
     type: data.kind === "image" ? "image" : data.kind === "link" ? "link" : data.value.length > 110 ? "long" : "text",
     required: true
-  }));
+  }))];
 }
 function validateContent(kind, id, input) {
   const fields = fieldsFor(kind, id);
@@ -3120,10 +3406,14 @@ function validateContent(kind, id, input) {
           "Use YYYY-MM-DD"
         );
     }
-    shape[f.key] = f.required ? schema : schema.nullish();
+    shape[f.key] = kind === "pages" && f.key.startsWith("section-") ? schema.default("Shown") : f.required ? schema : schema.nullish();
   }
   if (kind !== "pages" && kind !== "stats") shape.id = z.literal(id).optional();
-  const result = z.object(shape).strict().safeParse(input);
+  const result = z.object(shape).strict().superRefine((data, ctx) => {
+    if (kind === "products" && data.pricingVisibility === "Shown" && (typeof data.price !== "string" || !data.price.trim())) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["price"], message: "Enter a price before showing pricing" });
+    }
+  }).safeParse(input);
   return result;
 }
 
@@ -3335,6 +3625,7 @@ var chat_default = router5;
 import { Router as Router8 } from "express";
 var router6 = Router8();
 for (const [path2, kind] of Object.entries({
+  "/capabilities": "capabilities",
   "/products": "products",
   "/testimonials": "testimonials",
   "/blog/posts": "posts",
@@ -4096,6 +4387,120 @@ async function seedContent() {
         published: true
       }).onConflictDoNothing();
     }
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+  await seedSoftwareCapabilities();
+  await upgradeHomeContent();
+  await seedLiveProductCopy();
+  await updateQuickContact();
+}
+async function seedSoftwareCapabilities() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "software-capabilities-v1";
+    const existingSeed = await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName));
+    if (existingSeed.length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'services-software-solutions'`);
+    const defaults = pageDefaults["services-software-solutions"];
+    const published = page?.publishedData;
+    const draft = page?.data;
+    const icons = ["Code", "Smartphone", "Layout", "Cpu", "GitMerge", "FastForward"];
+    for (const [position, icon] of icons.entries()) {
+      const titleKey = String(position * 2 + 1).padStart(3, "0");
+      const descriptionKey = String(position * 2 + 2).padStart(3, "0");
+      const id = `software-capability-${position + 1}`;
+      const publishedData = {
+        id,
+        icon,
+        title: published?.[titleKey] ?? defaults[titleKey].value,
+        description: published?.[descriptionKey] ?? defaults[descriptionKey].value
+      };
+      const data = {
+        ...publishedData,
+        title: draft?.[titleKey] ?? publishedData.title,
+        description: draft?.[descriptionKey] ?? publishedData.description
+      };
+      await tx.insert(siteContentTable).values({
+        kind: "capabilities",
+        id,
+        data,
+        publishedData,
+        published: true,
+        position,
+        publishedPosition: position
+      }).onConflictDoNothing();
+    }
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+}
+async function upgradeHomeContent() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "home-enquiries-v1";
+    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    if (!page) return;
+    const replacements = {
+      "Pioneering Enterprise Solutions": "Technology that works for your business",
+      "Engineering the Future, ": "Build better systems. ",
+      "One Solution at a Time.": "Move your business forward.",
+      "Precision-engineered software, cloud infrastructure, and deep technical consultancy for companies scaling to the next level.": "Custom software, dependable cloud hosting, and practical technology advice to simplify your operations and support your growth.",
+      "Get Started": "Discuss Your Project",
+      "Bespoke enterprise applications, scalable architectures, and modern web platforms built for performance.": "Replace manual work with custom applications, websites, and connected systems built around your team.",
+      "High-availability infrastructure, seamless migrations, and managed DevOps for mission-critical workloads.": "Keep your applications running with cloud hosting, migration planning, and infrastructure management.",
+      "Strategic tech leadership, architecture audits, and digital transformation roadmaps for scale-ups.": "Make informed technology decisions with architecture reviews, technical guidance, and a practical delivery roadmap."
+    };
+    const upgrade = (existing) => {
+      const data = { ...existing };
+      for (const [key, field2] of Object.entries(pageDefaults.home)) {
+        if (!(key in data) || typeof data[key] === "string" && replacements[data[key]] === field2.value) data[key] = field2.value;
+      }
+      return data;
+    };
+    await tx.update(siteContentTable).set({
+      data: upgrade(page.data),
+      publishedData: page.publishedData ? upgrade(page.publishedData) : null,
+      version: page.version + 1,
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+}
+async function seedLiveProductCopy() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "home-live-products-v1";
+    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    if (!page) return;
+    const defaults = Object.fromEntries(Object.entries(liveProductFields).map(([key, field2]) => [key, field2.value]));
+    await tx.update(siteContentTable).set({
+      data: { ...defaults, ...page.data },
+      publishedData: page.publishedData ? { ...defaults, ...page.publishedData } : null,
+      version: page.version + 1,
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+}
+async function updateQuickContact() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "home-quick-contact-message-v1";
+    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    if (!page) return;
+    const updates = {
+      "quick-contact-label": "Send Message",
+      "quick-contact-url": "/contact#send-message",
+      "quick-contact-note": "Have a project in mind? Send us a message."
+    };
+    await tx.update(siteContentTable).set({
+      data: { ...page.data, ...updates },
+      publishedData: page.publishedData ? { ...page.publishedData, ...updates } : null,
+      version: page.version + 1,
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
     await tx.insert(siteSeedsTable).values({ name: seedName });
   });
 }

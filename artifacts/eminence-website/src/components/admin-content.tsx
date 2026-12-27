@@ -171,8 +171,20 @@ function Editor({
       </div>
       <p className="text-sm text-slate-500 mb-5">
         Save a draft to work privately, or publish to update the website. Page
-        structure and styling stay fixed.
+        styling stays fixed. Section visibility changes take effect when published.
       </p>
+      {row.kind === "products" && (
+        <p className="mb-5 text-sm text-slate-500">
+          Pricing is optional and appears only for Live products when Pricing visibility is Shown.
+          Enter a price including currency and billing period (for example, UGX 50,000 / month),
+          with optional terms in Pricing details. Choose Hidden to remove pricing while keeping your saved values.
+        </p>
+      )}
+      {row.kind === "pages" && row.id === "services-software-solutions" && (
+        <p className="mb-5 text-sm text-slate-500">
+          Manage the capability cards in the Capabilities tab. This editor controls the page headings and other text.
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-red-600 mb-4">
           {error}
@@ -186,6 +198,29 @@ function Editor({
           {notice}
         </p>
       )}
+      {fields.some((f) => f.key.startsWith("section-")) && (
+        <fieldset disabled={busy} className="mb-6 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
+          <legend className="px-2 font-semibold">Section visibility</legend>
+          <p className="mb-4 text-sm text-slate-500">
+            Hide a whole section without deleting its content. Choose Shown to restore it.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fields.filter((f) => f.key.startsWith("section-")).map((f) => (
+              <label key={f.key} className="block text-sm font-medium">
+                {f.label.replace("Section visibility: ", "")}
+                <select
+                  className={inputClass + " mt-2"}
+                  value={String(data[f.key] ?? "Shown")}
+                  onChange={(e) => change(f.key, e.target.value)}
+                >
+                  <option>Shown</option>
+                  <option>Hidden</option>
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {fields.length > 15 && (
         <input
           aria-label="Find content field"
@@ -197,6 +232,8 @@ function Editor({
       )}
       <fieldset disabled={busy} className="space-y-5">
         {fields
+          .filter((f) => !(row.kind === "pages" && row.id === "services-software-solutions" && /^00[1-9]$|^01[0-2]$/.test(f.key)))
+          .filter((f) => !f.key.startsWith("section-"))
           .filter((f) =>
             `${f.label} ${data[f.key] ?? ""}`
               .toLowerCase()
@@ -406,7 +443,7 @@ export default function AdminContent({ csrfToken }: { csrfToken: string }) {
               })
             }
           >
-            Add {kind === "posts" ? "article" : "record"}
+            Add {kind === "posts" ? "article" : kind === "capabilities" ? "capability" : "record"}
           </Button>
         )}
       </div>

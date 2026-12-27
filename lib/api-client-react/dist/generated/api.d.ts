@@ -1,10 +1,33 @@
 import type { QueryKey, UseMutationOptions, UseMutationResult, UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { AdminLoginInput, AdminSession, BlogPost, Booking, BookingInput, BookingReply, BookingReplyInput, BookingUpdateInput, ChatMessageInput, CompanyStats, ContactInput, ContentCommand, ContentDeleteInput, ContentRecord, ContentSchema, DeleteContentRecord200, ErrorResponse, HealthStatus, JobApplicationInput, NewsletterInput, Product, Role, SitePages, SuccessResponse, Testimonial, UploadProductImage201 } from './api.schemas';
+import type { AdminLoginInput, AdminSession, BlogPost, Booking, BookingInput, BookingReply, BookingReplyInput, BookingUpdateInput, Capability, ChatMessageInput, CompanyStats, ContactInput, ContentCommand, ContentDeleteInput, ContentRecord, ContentSchema, DeleteContentRecord200, ErrorResponse, HealthStatus, JobApplicationInput, NewsletterInput, Product, Role, SitePages, SuccessResponse, Testimonial, UploadProductImage201 } from './api.schemas';
 import { customFetch } from '../custom-fetch';
 import type { ErrorType, BodyType } from '../custom-fetch';
 type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+export declare const getListCapabilitiesUrl: () => string;
+/**
+ * @summary List published software capabilities in display order
+ */
+export declare const listCapabilities: (options?: Parameters<typeof customFetch>[1]) => Promise<Capability[]>;
+export declare const getListCapabilitiesQueryKey: () => readonly ["/api/capabilities"];
+export declare const getListCapabilitiesQueryOptions: <TData = Awaited<ReturnType<typeof listCapabilities>>, TError = ErrorType<unknown>>(options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof listCapabilities>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseQueryOptions<Awaited<ReturnType<typeof listCapabilities>>, TError, TData> & {
+    queryKey: QueryKey;
+};
+export type ListCapabilitiesQueryResult = NonNullable<Awaited<ReturnType<typeof listCapabilities>>>;
+export type ListCapabilitiesQueryError = ErrorType<unknown>;
+/**
+ * @summary List published software capabilities in display order
+ */
+export declare function useListCapabilities<TData = Awaited<ReturnType<typeof listCapabilities>>, TError = ErrorType<unknown>>(options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof listCapabilities>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+};
 export declare const getGetSitePagesUrl: () => string;
 /**
  * Published copy for the fixed website pages.

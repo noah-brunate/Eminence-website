@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
 import { Link } from "wouter";
@@ -14,7 +15,7 @@ export default function Blog() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="pt-32 pb-20 md:pt-40 md:pb-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="blog" sectionKey="section-hero" className="pt-32 pb-20 md:pt-40 md:pb-24 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="max-w-3xl">
@@ -33,11 +34,11 @@ export default function Blog() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Featured Post (first post) */}
       {!isLoading && posts && posts.length > 0 && (
-        <section className="py-12 bg-white dark:bg-slate-900">
+        <CmsSection scope="blog" sectionKey="section-featured-article" className="py-12 bg-white dark:bg-slate-900">
           <div className="container mx-auto px-4">
             <Reveal>
               <Link href={`/blog/${posts[0].slug}`} className="group block">
@@ -87,11 +88,11 @@ export default function Blog() {
               </Link>
             </Reveal>
           </div>
-        </section>
+        </CmsSection>
       )}
 
       {/* Post Grid */}
-      <section className="py-16 bg-white dark:bg-slate-900 min-h-[50vh]">
+      <CmsSection scope="blog" sectionKey="section-articles" className="py-16 bg-white dark:bg-slate-900 min-h-[50vh]">
         <div className="container mx-auto px-4">
           {isLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -152,10 +153,10 @@ export default function Blog() {
             </StaggerChildren>
           )}
         </div>
-      </section>
+      </CmsSection>
 
       {/* Newsletter */}
-      <section className="py-24 bg-primary dark:bg-slate-950 text-white border-t border-primary/20 dark:border-slate-800">
+      <CmsSection scope="blog" sectionKey="section-newsletter" className="py-24 bg-primary dark:bg-slate-950 text-white border-t border-primary/20 dark:border-slate-800">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <Reveal>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
@@ -182,7 +183,7 @@ export default function Blog() {
             </Button>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

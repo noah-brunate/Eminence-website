@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { pageDefaults } from "../data/page-defaults";
+import { sectionFields } from "../data/section-fields";
 export type Field = {
   key: string;
   label: string;
@@ -20,6 +21,11 @@ const field = (
   choices,
 });
 export const contentFields: Record<string, Field[]> = {
+  capabilities: [
+    field("title"),
+    field("description", "long"),
+    field("icon", "choice", true, ["Code", "Smartphone", "Layout", "Cpu", "GitMerge", "FastForward"]),
+  ],
   products: [
     field("slug"),
     field("name"),
@@ -30,6 +36,9 @@ export const contentFields: Record<string, Field[]> = {
     field("features", "list"),
     field("screenshots", "list", false),
     field("url", "link", false),
+    field("pricingVisibility", "choice", false, ["Hidden", "Shown"]),
+    field("price", "text", false),
+    field("pricingDetails", "long", false),
   ],
   posts: [
     field("slug"),
@@ -71,12 +80,20 @@ export const safeLink = (value: string) =>
   (/^https?:\/\/[^/]+/i.test(value) ||
     /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
     /^tel:\+?[\d()-]+$/.test(value) ||
+    value === "/contact#send-message" ||
     value === "#");
 export function fieldsFor(kind: string, id: string): Field[] | undefined {
   if (kind !== "pages") return contentFields[kind];
   const fields = pageDefaults[id as keyof typeof pageDefaults];
   if (!fields) return undefined;
-  return Object.entries(fields).map(([key, data]) => ({
+  const visibility: Field[] = Object.entries(sectionFields[id] ?? {}).map(([key, label]) => ({
+    key,
+    label: `Section visibility: ${label}`,
+    type: "choice",
+    choices: ["Shown", "Hidden"],
+    required: false,
+  }));
+  return [...visibility, ...Object.entries(fields).map(([key, data]): Field => ({
     key,
     label: data.label,
     type:
@@ -88,7 +105,7 @@ export function fieldsFor(kind: string, id: string): Field[] | undefined {
             ? "long"
             : "text",
     required: true,
-  }));
+  }))];
 }
 export function validateContent(kind: string, id: string, input: unknown) {
   const fields = fieldsFor(kind, id);
@@ -144,9 +161,16 @@ export function validateContent(kind: string, id: string, input: unknown) {
           "Use YYYY-MM-DD",
         );
     }
-    shape[f.key] = f.required ? schema : schema.nullish();
+    shape[f.key] = kind === "pages" && f.key.startsWith("section-")
+      ? schema.default("Shown")
+      : f.required ? schema : schema.nullish();
   }
   if (kind !== "pages" && kind !== "stats") shape.id = z.literal(id).optional();
-  const result = z.object(shape).strict().safeParse(input);
+  const result = z.object(shape).strict().superRefine((data, ctx) => {
+    if (kind === "products" && data.pricingVisibility === "Shown" &&
+        (typeof data.price !== "string" || !data.price.trim())) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["price"], message: "Enter a price before showing pricing" });
+    }
+  }).safeParse(input);
   return result;
 }

@@ -24,34 +24,19 @@ import * as z from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useSubscribeNewsletter } from "@workspace/api-client-react";
 
-const Logo = () => {
+const Logo = ({ inverse = false }: { inverse?: boolean }) => {
   const copy = useSiteCopy("layout");
   return (
-    <div className="flex items-center gap-1 font-bold text-xl tracking-tight">
-      <span className="text-primary dark:text-white flex items-center relative">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="mr-1"
-        >
-          <rect width="24" height="24" rx="4" fill="currentColor" />
-          <path d="M7 8H17V10H7V8Z" fill="white" className="dark:fill-black" />
-          <path
-            d="M7 11.5H15V13.5H7V11.5Z"
-            fill="white"
-            className="dark:fill-black"
-          />
-          <path
-            d="M7 15H17V17H7V15Z"
-            fill="white"
-            className="dark:fill-black"
-          />
-        </svg>
-        {copy("001", "EMINENCE")}
-      </span>
+    <div className={`flex items-center gap-2 font-bold text-xl tracking-tight ${inverse ? "text-white" : "text-primary dark:text-white"}`}>
+      {inverse ? (
+        <img src={`${import.meta.env.BASE_URL}brand/orbital-dark.svg`} width="40" height="40" alt="" aria-hidden="true" className="shrink-0" />
+      ) : (
+        <>
+          <img src={`${import.meta.env.BASE_URL}brand/orbital-color.svg`} width="40" height="40" alt="" aria-hidden="true" className="shrink-0 dark:hidden" />
+          <img src={`${import.meta.env.BASE_URL}brand/orbital-dark.svg`} width="40" height="40" alt="" aria-hidden="true" className="hidden shrink-0 dark:block" />
+        </>
+      )}
+      <span>{copy("001", "EMINENCE")}</span>
     </div>
   );
 };
@@ -296,7 +281,7 @@ const Footer = () => {
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
           <div className="lg:col-span-4 flex flex-col gap-6">
-            <Logo />
+            <Logo inverse />
             <p className="text-slate-400 text-base max-w-sm">
               {copy(
                 "008",

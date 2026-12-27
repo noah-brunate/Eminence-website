@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-labelledby="title">
+  <title id="title">EMINENCE ascent logo</title>
+  <path d="M34 188L120 36L206 188H167L120 105L73 188Z" fill="#1F3864"/>
+  <path d="M91 154H149L165 182H75Z" fill="#2563EB"/>
+  <path d="M120 36L143 77L120 105L97 77Z" fill="#C08B2C"/>
+  <text x="239" y="146" fill="#1F3864" font-family="Inter, Arial, sans-serif" font-size="81" font-weight="700" letter-spacing="6">EMINENCE</text>
+  <rect x="242" y="169" width="560" height="4" rx="2" fill="#2563EB"/>
+</svg>

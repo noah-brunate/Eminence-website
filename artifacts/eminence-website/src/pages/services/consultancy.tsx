@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
 import { Reveal, StaggerChildren } from "@/components/animations";
@@ -180,7 +181,7 @@ export default function Consultancy() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="pt-32 pb-24 md:pt-40 md:pb-32 bg-slate-50 dark:bg-slate-950 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="services-consultancy" sectionKey="section-hero" className="pt-32 pb-24 md:pt-40 md:pb-32 bg-slate-50 dark:bg-slate-950 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <Reveal>
@@ -261,10 +262,10 @@ export default function Consultancy() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Areas of Focus */}
-      <section className="py-24 bg-white dark:bg-slate-900">
+      <CmsSection scope="services-consultancy" sectionKey="section-consultancy-services" className="py-24 bg-white dark:bg-slate-900">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -296,10 +297,10 @@ export default function Consultancy() {
             ))}
           </StaggerChildren>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Booking Widget */}
-      <section
+      <CmsSection scope="services-consultancy" sectionKey="section-book-a-consultation"
         id="booking"
         className="py-24 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800"
       >
@@ -540,7 +541,7 @@ export default function Consultancy() {
             </div>
           </div>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

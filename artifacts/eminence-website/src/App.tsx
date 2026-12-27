@@ -42,7 +42,23 @@ function ScrollToTop() {
       section.scrollIntoView();
     } else {
       window.scrollTo(0, 0);
+      // CMS sections can mount after their published settings finish loading.
+      if (sectionId) {
+        const observer = new MutationObserver(() => {
+          const target = document.getElementById(sectionId);
+          if (target) {
+            target.scrollIntoView();
+            observer.disconnect();
+          }
+        });
+        observer.observe(document.getElementById("root")!, {
+          childList: true,
+          subtree: true,
+        });
+        return () => observer.disconnect();
+      }
     }
+    return undefined;
   }, [location]);
 
   return null;

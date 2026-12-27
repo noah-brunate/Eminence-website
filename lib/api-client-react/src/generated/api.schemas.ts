@@ -5,6 +5,25 @@
  * EMINENCE company website API
  * OpenAPI spec version: 0.1.0
  */
+export type CapabilityIcon = typeof CapabilityIcon[keyof typeof CapabilityIcon];
+
+
+export const CapabilityIcon = {
+  Code: 'Code',
+  Smartphone: 'Smartphone',
+  Layout: 'Layout',
+  Cpu: 'Cpu',
+  GitMerge: 'GitMerge',
+  FastForward: 'FastForward',
+} as const;
+
+export interface Capability {
+  id: string;
+  title: string;
+  description: string;
+  icon: CapabilityIcon;
+}
+
 export interface ContentDeleteInput {
   version: number;
 }
@@ -271,6 +290,18 @@ export interface Role {
   postedAt?: string;
 }
 
+/**
+ * Pricing is hidden unless explicitly set to Shown
+ * @nullable
+ */
+export type ProductPricingVisibility = typeof ProductPricingVisibility[keyof typeof ProductPricingVisibility] | null;
+
+
+export const ProductPricingVisibility = {
+  Hidden: 'Hidden',
+  Shown: 'Shown',
+} as const;
+
 export interface Product {
   id: string;
   slug: string;
@@ -283,6 +314,21 @@ export interface Product {
   features?: string[];
   /** Product screenshot URLs, with the first used on featured cards */
   screenshots?: string[];
+  /**
+     * Pricing is hidden unless explicitly set to Shown
+     * @nullable
+     */
+  pricingVisibility?: ProductPricingVisibility;
+  /**
+     * Display price including currency and billing period
+     * @nullable
+     */
+  price?: string | null;
+  /**
+     * Optional pricing terms or inclusions
+     * @nullable
+     */
+  pricingDetails?: string | null;
   /** @nullable */
   url?: string | null;
 }

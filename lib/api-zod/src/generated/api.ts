@@ -9,6 +9,18 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary List published software capabilities in display order
+ */
+export const ListCapabilitiesResponseItem = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "icon": zod.enum(['Code', 'Smartphone', 'Layout', 'Cpu', 'GitMerge', 'FastForward'])
+})
+export const ListCapabilitiesResponse = zod.array(ListCapabilitiesResponseItem)
+
+
+/**
  * Published copy for the fixed website pages.
  * @summary getSitePages
  */
@@ -395,6 +407,9 @@ export const ListProductsResponseItem = zod.object({
   "status": zod.string().describe('Live, Beta, Coming Soon'),
   "features": zod.array(zod.string()).optional(),
   "screenshots": zod.array(zod.string()).optional().describe('Product screenshot URLs, with the first used on featured cards'),
+  "pricingVisibility": zod.union([zod.literal('Hidden'),zod.literal('Shown'),zod.literal(null)]).nullish().describe('Pricing is hidden unless explicitly set to Shown'),
+  "price": zod.string().nullish().describe('Display price including currency and billing period'),
+  "pricingDetails": zod.string().nullish().describe('Optional pricing terms or inclusions'),
   "url": zod.string().nullish()
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)

@@ -5,6 +5,7 @@
  * EMINENCE company website API
  * OpenAPI spec version: 0.1.0
  */
+import type { ProductPricingVisibility } from './productPricingVisibility';
 export interface Product {
     id: string;
     slug: string;
@@ -17,6 +18,21 @@ export interface Product {
     features?: string[];
     /** Product screenshot URLs, with the first used on featured cards */
     screenshots?: string[];
+    /**
+       * Pricing is hidden unless explicitly set to Shown
+       * @nullable
+       */
+    pricingVisibility?: ProductPricingVisibility;
+    /**
+       * Display price including currency and billing period
+       * @nullable
+       */
+    price?: string | null;
+    /**
+       * Optional pricing terms or inclusions
+       * @nullable
+       */
+    pricingDetails?: string | null;
     /** @nullable */
     url?: string | null;
 }

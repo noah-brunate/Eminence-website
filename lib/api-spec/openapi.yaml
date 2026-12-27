@@ -27,6 +27,20 @@ tags:
   - name: admin
     description: Protected administration operations
 paths:
+  /capabilities:
+    get:
+      operationId: listCapabilities
+      tags: [content]
+      summary: List published software capabilities in display order
+      responses:
+        "200":
+          description: Published software capabilities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Capability"
   /site/pages:
     get:
       operationId: getSitePages
@@ -687,6 +701,19 @@ components:
       in: header
       name: X-CSRF-Token
   schemas:
+    Capability:
+      type: object
+      required: [id, title, description, icon]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+          enum: [Code, Smartphone, Layout, Cpu, GitMerge, FastForward]
     ContentDeleteInput:
       type: object
       required: [version]
@@ -1076,6 +1103,16 @@ components:
           description: Product screenshot URLs, with the first used on featured cards
           items:
             type: string
+        pricingVisibility:
+          type: ["string", "null"]
+          enum: [Hidden, Shown, null]
+          description: Pricing is hidden unless explicitly set to Shown
+        price:
+          type: ["string", "null"]
+          description: Display price including currency and billing period
+        pricingDetails:
+          type: ["string", "null"]
+          description: Optional pricing terms or inclusions
         url:
           type: ["string", "null"]
 

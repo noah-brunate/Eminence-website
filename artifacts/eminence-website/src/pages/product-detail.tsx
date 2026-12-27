@@ -1,10 +1,12 @@
+import { ProductPricing } from "@/components/product-pricing";
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React, { useMemo } from "react";
 import { useRoute, Link } from "wouter";
 import { useListProducts } from "@workspace/api-client-react";
 import { Reveal } from "@/components/animations";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, CheckCircle2, Globe, Box, Cpu } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Globe, Box, MessageSquare } from "lucide-react";
 import NotFound from "@/pages/not-found";
 
 export default function ProductDetail() {
@@ -35,10 +37,12 @@ export default function ProductDetail() {
     return <NotFound />;
   }
 
+  const isPreRelease = ["coming soon", "beta"].includes(product.status.trim().toLowerCase());
+
   return (
     <div className="w-full">
       {/* Product Hero */}
-      <section className="pt-32 pb-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="product-detail" sectionKey="section-product-hero" className="pt-32 pb-20 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <Reveal>
@@ -69,37 +73,52 @@ export default function ProductDetail() {
               </p>
 
               <div className="flex flex-wrap gap-4">
-                <Button
-                  size="lg"
-                  className="rounded-full bg-primary hover:bg-primary/90 text-white h-14 px-8"
-                >
-                  {copy("002", "Request Demo")}
-                </Button>
-                {product.url && (
+                {isPreRelease ? (
                   <Button
-                    size="lg"
-                    variant="outline"
                     asChild
-                    className="rounded-full h-14 px-8"
+                    size="lg"
+                    className="rounded-full bg-primary hover:bg-primary/90 text-white h-14 px-8"
                   >
-                    <a
-                      href={product.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Globe className="w-4 h-4 mr-2" />
-                      {copy("003", "Visit Website")}
-                    </a>
+                    <Link href="/contact?service=products#send-message">
+                      <MessageSquare className="w-4 h-4 mr-2" aria-hidden="true" />
+                      Send Message
+                    </Link>
                   </Button>
+                ) : (
+                  <>
+                    <Button
+                      size="lg"
+                      className="rounded-full bg-primary hover:bg-primary/90 text-white h-14 px-8"
+                    >
+                      {copy("002", "Request Demo")}
+                    </Button>
+                    {product.url && (
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        asChild
+                        className="rounded-full h-14 px-8"
+                      >
+                        <a
+                          href={product.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Globe className="w-4 h-4 mr-2" />
+                          {copy("003", "Visit Website")}
+                        </a>
+                      </Button>
+                    )}
+                  </>
                 )}
               </div>
             </Reveal>
           </div>
         </div>
-      </section>
+      </CmsSection>
 
       {product.screenshots && product.screenshots.length > 0 && (
-        <section className="bg-white py-16 dark:bg-slate-900" aria-label={`${product.name} screenshots`}>
+        <CmsSection scope="product-detail" sectionKey="section-screenshots" className="bg-white py-16 dark:bg-slate-900" aria-label={`${product.name} screenshots`}>
           <div className="container mx-auto px-4">
             <div className="mx-auto max-w-5xl">
               <h2 className="mb-8 text-2xl font-bold text-slate-900 dark:text-white">
@@ -114,11 +133,11 @@ export default function ProductDetail() {
               </div>
             </div>
           </div>
-        </section>
+        </CmsSection>
       )}
 
       {/* Content */}
-      <section className="py-24 bg-white dark:bg-slate-900">
+      <CmsSection scope="product-detail" sectionKey="section-product-details" className="py-24 bg-white dark:bg-slate-900">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto grid md:grid-cols-3 gap-16">
             <div className="md:col-span-2">
@@ -152,6 +171,7 @@ export default function ProductDetail() {
                     </>
                   )}
                 </div>
+                <ProductPricing product={product} />
               </Reveal>
             </div>
 
@@ -219,7 +239,7 @@ export default function ProductDetail() {
             </div>
           </div>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }

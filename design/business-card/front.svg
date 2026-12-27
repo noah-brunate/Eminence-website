@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3.75in" height="2.25in" viewBox="0 0 1125 675">
+  <title>EMINENCE business card front, with 0.125 inch bleed</title>
+  <rect width="1125" height="675" fill="#1F3864"/>
+  <!-- Oversized orbital watermark extends into the bleed. -->
+  <g transform="translate(490 -75) scale(4.1)" opacity=".09" fill="none" stroke="#FFFFFF" stroke-width="12" aria-hidden="true">
+    <ellipse cx="100" cy="100" rx="82" ry="29"/>
+    <ellipse cx="100" cy="100" rx="37" ry="80"/>
+    <circle cx="100" cy="100" r="23" fill="#FFFFFF" stroke="none"/>
+    <path d="M18 100C18 116 55 129 100 129S182 116 182 100"/>
+  </g>
+  <g transform="translate(150 223)">
+    <g transform="translate(-15 -15) scale(.6)"><g fill="none" stroke-width="12"><ellipse cx="100" cy="100" rx="82" ry="29" stroke="#2563EB"/><ellipse cx="100" cy="100" rx="37" ry="80" stroke="#FFFFFF"/><path d="M67 65C73 33 85 20 100 20" stroke="#0F6E56"/></g><circle cx="100" cy="100" r="23" fill="#FFFFFF"/><path d="M18 100C18 116 55 129 100 129S182 116 182 100" fill="none" stroke="#2563EB" stroke-width="12"/></g>
+    <text x="130" y="65" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="2">EMINENCE</text>
+  </g>
+  <rect x="150" y="354" width="77" height="5" fill="#C08B2C"/>
+  <text x="150" y="405" fill="#DDE7F6" font-family="Inter, Arial, sans-serif" font-size="26" letter-spacing="1.5">ENGINEERING THE FUTURE</text>
+</svg>

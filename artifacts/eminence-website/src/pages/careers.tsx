@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React, { useState } from "react";
 import {
@@ -93,7 +94,7 @@ export default function Careers() {
   return (
     <div className="w-full bg-slate-50 dark:bg-slate-950 min-h-screen">
       {/* Hero */}
-      <section className="pt-32 pb-24 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="careers" sectionKey="section-hero" className="pt-32 pb-24 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="max-w-3xl">
@@ -113,10 +114,10 @@ export default function Careers() {
             </div>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Perks */}
-      <section className="py-16">
+      <CmsSection scope="careers" sectionKey="section-perks-and-open-roles" className="py-16">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 border-b border-slate-200 dark:border-slate-800 pb-16 mb-16">
@@ -226,7 +227,7 @@ export default function Careers() {
             </div>
           )}
         </div>
-      </section>
+      </CmsSection>
 
       {/* Application Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

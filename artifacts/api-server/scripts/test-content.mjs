@@ -1,7 +1,8 @@
 import { build } from "esbuild";
 import pg from "pg";
 import { randomBytes } from "node:crypto";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
 import { mkdir, rm } from "node:fs/promises";
 const source = process.env.DATABASE_URL;
 if (!source) throw new Error("Run with the API .env loaded.");
@@ -56,7 +57,19 @@ try {
     ],
   });
   process.env.LOG_LEVEL = "silent";
-  await import(pathToFileURL(output).href);
+  // Let the test process release every database connection before dropping its database.
+  // Running in-process can leave an idle pool alive during forced teardown.
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [output], {
+      env: process.env,
+      stdio: "inherit",
+    });
+    child.once("error", reject);
+    child.once("exit", (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(`Content tests failed (${signal ?? code})`));
+    });
+  });
 } finally {
   process.env.DATABASE_URL = source;
   if (created)

@@ -1,3 +1,4 @@
+import { CmsSection } from "@/components/cms-section";
 import { useSiteCopy } from "@/lib/site-content";
 import React from "react";
 import { Reveal, StaggerChildren } from "@/components/animations";
@@ -71,7 +72,7 @@ export default function CloudHosting() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="pt-32 pb-24 md:pt-40 md:pb-32 bg-slate-50 dark:bg-slate-950 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
+      <CmsSection scope="services-cloud-hosting" sectionKey="section-hero" className="pt-32 pb-24 md:pt-40 md:pb-32 bg-slate-50 dark:bg-slate-950 relative overflow-hidden border-b border-slate-200 dark:border-slate-800">
         <div className="absolute right-0 top-0 w-1/2 h-full opacity-10 dark:opacity-20 pointer-events-none">
           <svg
             viewBox="0 0 100 100"
@@ -136,10 +137,10 @@ export default function CloudHosting() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Features Grid */}
-      <section className="py-24 bg-white dark:bg-slate-900">
+      <CmsSection scope="services-cloud-hosting" sectionKey="section-hosting-plans" className="py-24 bg-white dark:bg-slate-900">
         <div className="container mx-auto px-4">
           <Reveal>
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -174,10 +175,10 @@ export default function CloudHosting() {
             ))}
           </StaggerChildren>
         </div>
-      </section>
+      </CmsSection>
 
       {/* Architecture Section */}
-      <section className="py-24 bg-slate-950 text-white overflow-hidden">
+      <CmsSection scope="services-cloud-hosting" sectionKey="section-infrastructure" className="py-24 bg-slate-950 text-white overflow-hidden">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <Reveal direction="right">
@@ -284,10 +285,10 @@ export default function CloudHosting() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </CmsSection>
 
       {/* CTA */}
-      <section className="py-24 bg-teal-600 text-white text-center">
+      <CmsSection scope="services-cloud-hosting" sectionKey="section-call-to-action" className="py-24 bg-teal-600 text-white text-center">
         <div className="container mx-auto px-4 max-w-3xl">
           <Reveal>
             <h2 className="text-3xl md:text-5xl font-bold mb-6">
@@ -310,7 +311,7 @@ export default function CloudHosting() {
             </Button>
           </Reveal>
         </div>
-      </section>
+      </CmsSection>
     </div>
   );
 }
