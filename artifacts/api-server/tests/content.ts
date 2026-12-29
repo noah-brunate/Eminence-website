@@ -14,6 +14,8 @@ import {
 import { seedContent } from "../src/lib/initialize-content";
 import { sent } from "./mock-mail";
 import { pageDefaults } from "../src/data/page-defaults";
+import { BLOG_POSTS } from "../src/data/catalog-defaults";
+import { defaultBlogBody } from "../src/data/blog-body";
 
 process.env.ADMIN_EMAIL = "admin@example.com";
 process.env.ADMIN_PASSWORD_HASH =
@@ -41,6 +43,18 @@ try {
     data: { "003": "Our custom draft headline", "004": "One Solution at a Time.", "section-testimonials": "Hidden" },
     publishedData: { "003": "Engineering the Future, ", "004": "Our custom published headline", "section-testimonials": "Hidden" },
   });
+  await db.insert(siteContentTable).values({
+    kind: "pages", id: "seo", published: true,
+    data: { title: "Custom draft site title", description: "Custom draft description" },
+    publishedData: { title: "Custom public site title", description: "Custom public description" },
+  });
+  const oldSaasPost = BLOG_POSTS.find(post => post.slug === "designing-multi-tenant-saas-architecture")!;
+  await db.insert(siteContentTable).values({
+    kind: "posts", id: oldSaasPost.id, published: true,
+    data: { ...oldSaasPost, body: "A custom article draft must be preserved." },
+    publishedData: { ...oldSaasPost, body: defaultBlogBody },
+    position: 4, publishedPosition: 4,
+  });
   await seedContent();
   const [upgradedHome] = await db.select().from(siteContentTable).where(eq(siteContentTable.id, "home"));
   assert.equal(upgradedHome.data["003"], "Our custom draft headline");
@@ -49,6 +63,13 @@ try {
   assert.equal(upgradedHome.publishedData!["004"], "Our custom published headline");
   assert.equal(upgradedHome.publishedData!["section-testimonials"], "Hidden");
   assert.equal(upgradedHome.data["faq-1-question"], pageDefaults.home["faq-1-question"].value);
+  const [upgradedSeo] = await db.select().from(siteContentTable).where(eq(siteContentTable.id, "seo"));
+  assert.equal(upgradedSeo.data.title, "Custom draft site title");
+  assert.equal(upgradedSeo.publishedData!.title, "Custom public site title");
+  assert.equal(upgradedSeo.publishedData!["blog-title"], pageDefaults.seo["blog-title"].value);
+  const [upgradedArticle] = await db.select().from(siteContentTable).where(eq(siteContentTable.id, oldSaasPost.id));
+  assert.equal(upgradedArticle.data.body, "A custom article draft must be preserved.");
+  assert.notEqual(upgradedArticle.publishedData!.body, defaultBlogBody);
   const before = await db.select().from(siteContentTable);
   await seedContent();
   assert.equal(
@@ -61,6 +82,36 @@ try {
     server!.once("error", reject);
   });
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/api`;
+  const origin = base.slice(0, -4);
+  const indexRedirect = await fetch(origin + "/index.html?source=test", { redirect: "manual" });
+  assert.equal(indexRedirect.status, 301, "Explicit index.html request redirects");
+  assert.equal(indexRedirect.headers.get("location"), "/?source=test");
+  const wwwRedirect = await fetch(origin + "/blog", { headers: { "X-Forwarded-Host": "www.eminence.co.ug" }, redirect: "manual" });
+  assert.equal(wwwRedirect.status, 301, "WWW request through the trusted proxy redirects");
+  assert.equal(wwwRedirect.headers.get("location"), "https://eminence.co.ug/blog");
+  for (const pathname of ["/egra", "/egra/", "/egra/missing", "/not-a-real-page", "/products/missing-product", "/blog/missing-article"]) {
+    const response = await fetch(origin + pathname);
+    assert.equal(response.status, 404, pathname);
+    assert.match(response.headers.get("x-robots-tag")!, /noindex/);
+  }
+  const sitemapResponse = await fetch(base + "/sitemap.xml");
+  assert.equal(sitemapResponse.status, 200);
+  assert.match(sitemapResponse.headers.get("content-type")!, /application\/xml/);
+  const sitemap = await sitemapResponse.text();
+  assert.match(sitemap, /<loc>https:\/\/eminence.co.ug\/<\/loc>/);
+  assert.match(sitemap, /https:\/\/eminence.co.ug\/products\/stockflow/);
+  assert.match(sitemap, /https:\/\/eminence.co.ug\/blog\/ai-in-enterprise-separating-signal-from-noise/);
+  assert.doesNotMatch(sitemap, /<loc>[^<]*(?:\/admin|\/egra|\/index.html|localhost)/);
+  await db.insert(siteContentTable).values({
+    kind: "posts", id: "sitemap-draft", published: false,
+    data: { slug: "sitemap-draft", title: "Private draft" },
+    publishedData: { slug: "sitemap-draft", title: "Previously published" },
+  });
+  assert.doesNotMatch(await (await fetch(base + "/sitemap.xml")).text(), /sitemap-draft/);
+  const publicArticles = await (await fetch(base + "/blog/posts")).json() as Array<{ slug: string; body: string }>;
+  const saasArticle = publicArticles.find(post => post.slug === "designing-multi-tenant-saas-architecture")!;
+  const aiArticle = publicArticles.find(post => post.slug === "ai-in-enterprise-separating-signal-from-noise")!;
+  assert.notEqual(saasArticle.body, aiArticle.body, "Flagged articles have different content");
   let cookie = "",
     csrf = "";
   async function request(
@@ -88,6 +139,50 @@ try {
   assert.equal(res.status, 200);
   cookie = res.headers.get("set-cookie")!.split(";")[0];
   csrf = ((await res.json()) as { csrfToken: string }).csrfToken;
+  let stockFlowRow = ((await (await request("/admin/content/products")).json()) as Array<{
+    id: string; data: Record<string, unknown>; version: number;
+  }>).find(product => product.id === "stockflow")!;
+  assert.ok(stockFlowRow, "StockFlow is added to existing installations");
+  const publicStockFlow = async () => ((await (await request("/products")).json()) as Array<Record<string, unknown>>)
+    .find(product => product.id === "stockflow")!;
+  assert.equal((await publicStockFlow()).status, "Live");
+  assert.equal(((await publicStockFlow()).screenshots as string[]).length, 5);
+  assert.equal((await publicStockFlow()).price, "Contact us");
+  assert.equal((await publicStockFlow()).url, "https://stockflow.eminence.co.ug/");
+  const stockFlowDraft = { ...stockFlowRow.data, price: "Custom pricing draft" };
+  res = await request("/admin/content/products/stockflow", "PUT", {
+    data: stockFlowDraft, version: stockFlowRow.version, action: "save", position: 6,
+  });
+  assert.equal(res.status, 200, "Bundled screenshots remain editable through the CMS");
+  stockFlowRow = await res.json() as typeof stockFlowRow;
+  await seedContent();
+  assert.equal((await publicStockFlow()).price, "Contact us", "Restart preserves the published price");
+  const [retainedStockFlow] = await db.select().from(siteContentTable).where(eq(siteContentTable.id, "stockflow"));
+  assert.equal(retainedStockFlow.data.price, "Custom pricing draft", "Restart preserves draft edits");
+  res = await request("/admin/content/products/stockflow", "PUT", {
+    data: stockFlowRow.data, version: stockFlowRow.version, action: "publish", position: 6,
+  });
+  assert.equal(res.status, 200);
+  assert.equal((await publicStockFlow()).price, "Custom pricing draft");
+  let chatPage = ((await (await request("/admin/content/pages")).json()) as Array<{ id: string; data: Record<string, unknown>; version: number }>).find(p => p.id === "chat-widget")!;
+  const publicNumber = async () => (await (await request("/site/pages")).json())["chat-widget"]["whatsapp-number"];
+  const initialWhatsAppNumber = pageDefaults["chat-widget"]["whatsapp-number"].value;
+  assert.equal(await publicNumber(), initialWhatsAppNumber);
+  const chatDraft = { ...chatPage.data, "whatsapp-number": "+256 778 497448" };
+  let chatResponse = await request("/admin/content/pages/chat-widget", "PUT", { data: chatDraft, version: chatPage.version, action: "save" });
+  assert.equal(chatResponse.status, 200);
+  chatPage = await chatResponse.json() as typeof chatPage;
+  assert.equal(await publicNumber(), initialWhatsAppNumber, "Draft number stays private");
+  chatResponse = await request("/admin/content/pages/chat-widget", "PUT", { data: chatPage.data, version: chatPage.version, action: "publish" });
+  assert.equal(chatResponse.status, 200);
+  chatPage = await chatResponse.json() as typeof chatPage;
+  assert.equal(await publicNumber(), "+256 778 497448");
+  await seedContent();
+  assert.equal(await publicNumber(), "+256 778 497448", "Restart preserves edited WhatsApp number");
+  for (const invalid of ["0701251233", "javascript:alert(1)", "", "+123", "+1234567890123456"]) {
+    chatResponse = await request("/admin/content/pages/chat-widget", "PUT", { data: { ...chatPage.data, "whatsapp-number": invalid }, version: chatPage.version, action: "publish" });
+    assert.equal(chatResponse.status, 400);
+  }
   const pricingId = randomUUID();
   const pricingProduct = { slug: "pricing-test", name: "Pricing test", tagline: "Test", description: "A product for pricing tests", category: "Business", status: "Live", features: [] };
   let pricingVersion = 0;
@@ -153,7 +248,7 @@ try {
     version: number;
     position: number;
   }>;
-  assert.equal(rows.length, 6);
+  assert.equal(rows.length, 7);
   let row = rows[0];
   const changed = { ...row.data, name: "CMS integration test product" };
   res = await request(`/admin/content/products/${row.id}`, "PUT", {
@@ -216,7 +311,7 @@ try {
   products = (await (await request("/products")).json()) as Array<
     Record<string, unknown>
   >;
-  assert.equal(products.length, 5);
+  assert.equal(products.length, 6);
   res = await request(`/admin/content/products/${row.id}`, "DELETE", {
     version: saved.version,
   });

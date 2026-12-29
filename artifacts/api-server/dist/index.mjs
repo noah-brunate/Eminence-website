@@ -20,7 +20,7 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 
 // src/routes/index.ts
-import { Router as Router12 } from "express";
+import { Router as Router13 } from "express";
 
 // src/routes/health.ts
 import { Router } from "express";
@@ -839,6 +839,139 @@ adminAuthRouter.post("/admin/logout", requireAdmin, (req, res) => {
 
 // src/lib/content-model.ts
 import { z } from "zod";
+
+// src/data/seo-fields.ts
+var seoFields = {
+  "site-name": {
+    "label": "Site name for product and article titles",
+    "value": "EMINENCE",
+    "kind": "text"
+  },
+  "about-title": {
+    "label": "About: page title",
+    "value": "About Us | EMINENCE",
+    "kind": "text"
+  },
+  "about-description": {
+    "label": "About: search description",
+    "value": "Learn about EMINENCE, our approach to software development, cloud hosting, and technology consultancy.",
+    "kind": "text"
+  },
+  "blog-title": {
+    "label": "Blog: page title",
+    "value": "Engineering Insights | EMINENCE",
+    "kind": "text"
+  },
+  "blog-description": {
+    "label": "Blog: search description",
+    "value": "Read EMINENCE articles on software architecture, cloud infrastructure, and practical technology decisions.",
+    "kind": "text"
+  },
+  "products-title": {
+    "label": "Products: page title",
+    "value": "Our Products | EMINENCE",
+    "kind": "text"
+  },
+  "products-description": {
+    "label": "Products: search description",
+    "value": "Explore EMINENCE products, browse screenshots and features, and get in touch about availability and pricing.",
+    "kind": "text"
+  },
+  "contact-title": {
+    "label": "Contact: page title",
+    "value": "Contact Us | EMINENCE",
+    "kind": "text"
+  },
+  "contact-description": {
+    "label": "Contact: search description",
+    "value": "Contact EMINENCE to discuss a software project, cloud hosting, a product, or technology consultancy.",
+    "kind": "text"
+  },
+  "careers-title": {
+    "label": "Careers: page title",
+    "value": "Careers | EMINENCE",
+    "kind": "text"
+  },
+  "careers-description": {
+    "label": "Careers: search description",
+    "value": "Explore career opportunities at EMINENCE and learn about joining our technology team.",
+    "kind": "text"
+  },
+  "testimonials-title": {
+    "label": "Testimonials: page title",
+    "value": "Client Reviews | EMINENCE",
+    "kind": "text"
+  },
+  "testimonials-description": {
+    "label": "Testimonials: search description",
+    "value": "Read client feedback about working with EMINENCE on software, cloud infrastructure, and consultancy.",
+    "kind": "text"
+  },
+  "software-title": {
+    "label": "Software: page title",
+    "value": "Software Solutions | EMINENCE",
+    "kind": "text"
+  },
+  "software-description": {
+    "label": "Software: search description",
+    "value": "Discuss custom software, business applications, websites, and integrations with the EMINENCE engineering team.",
+    "kind": "text"
+  },
+  "cloud-title": {
+    "label": "Cloud: page title",
+    "value": "Cloud Hosting | EMINENCE",
+    "kind": "text"
+  },
+  "cloud-description": {
+    "label": "Cloud: search description",
+    "value": "Explore EMINENCE cloud hosting, infrastructure management, and migration services for business applications.",
+    "kind": "text"
+  },
+  "consultancy-title": {
+    "label": "Consultancy: page title",
+    "value": "IT Consultancy | EMINENCE",
+    "kind": "text"
+  },
+  "consultancy-description": {
+    "label": "Consultancy: search description",
+    "value": "Get practical technology advice, architecture reviews, and delivery planning from EMINENCE.",
+    "kind": "text"
+  },
+  "privacy-title": {
+    "label": "Privacy: page title",
+    "value": "Privacy Policy | EMINENCE",
+    "kind": "text"
+  },
+  "privacy-description": {
+    "label": "Privacy: search description",
+    "value": "Read how EMINENCE handles information submitted through its website and contact forms.",
+    "kind": "text"
+  },
+  "terms-title": {
+    "label": "Terms: page title",
+    "value": "Terms of Service | EMINENCE",
+    "kind": "text"
+  },
+  "terms-description": {
+    "label": "Terms: search description",
+    "value": "Read the terms that apply to using the EMINENCE website and requesting our services.",
+    "kind": "text"
+  }
+};
+var publicPagePaths = [
+  "/",
+  "/about",
+  "/blog",
+  "/products",
+  "/contact",
+  "/careers",
+  "/testimonials",
+  "/services/software-solutions",
+  "/services/cloud-hosting",
+  "/services/consultancy",
+  "/privacy",
+  "/terms"
+];
 
 // src/data/live-product-fields.ts
 var liveProductFields = {
@@ -3170,6 +3303,11 @@ var pageDefaults = {
     }
   },
   "chat-widget": {
+    "whatsapp-number": {
+      label: "WhatsApp number (include country code, e.g. +256701251233)",
+      value: "+256778497448",
+      kind: "text"
+    },
     "001": {
       label: "Failed to send message",
       value: "Failed to send message",
@@ -3202,14 +3340,15 @@ var pageDefaults = {
     }
   },
   seo: {
+    ...seoFields,
     title: {
       label: "Default browser title",
-      value: "EMINENCE Website",
+      value: "Eminence Technology Solutions \u2014 Engineering the Future",
       kind: "text"
     },
     description: {
       label: "Default search and social description",
-      value: "EMINENCE Website \u2014 built on Replit. Update this description to reflect the app.",
+      value: "Eminence Technology Solutions \u2014 Engineering the Future.",
       kind: "text"
     }
   }
@@ -3381,8 +3520,8 @@ function validateContent(kind, id, input) {
     else if (f.type === "list")
       schema = z.array(
         f.key === "screenshots" ? z.string().max(2e3).refine(
-          (v) => /^\/api\/product-images\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/.test(v) || /^https:\/\/[^\s]+$/.test(v),
-          "Enter an uploaded image or HTTPS image URL"
+          (v) => /^\/api\/product-images\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/.test(v) || /^\/products\/[a-z0-9-]+\/[a-z0-9][a-z0-9_-]*\.(?:png|jpg|webp)$/.test(v) || /^https:\/\/[^\s]+$/.test(v),
+          "Enter an uploaded image, bundled product screenshot, or HTTPS image URL"
         ) : z.string().min(1).max(2e3)
       ).max(f.key === "screenshots" ? 8 : 50);
     else if (f.type === "choice")
@@ -3394,6 +3533,11 @@ function validateContent(kind, id, input) {
         schema = schema.refine(
           (v) => v === "" && !f.required || (f.type === "image" ? /^https?:\/\/[^\s]+$/.test(v) : safeLink(v)),
           "Enter a valid URL"
+        );
+      if (kind === "pages" && id === "chat-widget" && f.key === "whatsapp-number")
+        schema = schema.refine(
+          (v) => /^\+?[1-9][0-9 ()-]*$/.test(v) && /^[1-9]\d{6,14}$/.test(v.replace(/[ +()-]/g, "")),
+          "Enter an international phone number with country code, e.g. +256701251233"
         );
       if (f.key === "slug")
         schema = schema.refine(
@@ -3952,8 +4096,27 @@ bookingRepliesRouter.post(
   }
 );
 
+// src/routes/sitemap.ts
+import { Router as Router12 } from "express";
+var sitemapRouter = Router12();
+var origin = "https://eminence.co.ug";
+var xmlEscape = (value) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]);
+sitemapRouter.get("/sitemap.xml", async (_req, res) => {
+  const [products, posts] = await Promise.all([publicRecords("products"), publicRecords("posts")]);
+  const paths = new Set(publicPagePaths);
+  for (const [prefix, records] of [["products", products], ["blog", posts]]) {
+    for (const item of records) {
+      if (typeof item.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug))
+        paths.add(`/${prefix}/${item.slug}`);
+    }
+  }
+  res.setHeader("Cache-Control", "no-cache");
+  res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + [...paths].map((path2) => `  <url><loc>${xmlEscape(origin + path2)}</loc></url>`).join("\n") + "\n</urlset>\n");
+});
+
 // src/routes/index.ts
-var router8 = Router12();
+var router8 = Router13();
+router8.use(sitemapRouter);
 router8.use(bookingRepliesRouter);
 router8.use(siteContentRouter);
 router8.use(adminAuthRouter);
@@ -3966,6 +4129,21 @@ router8.use(chat_default);
 router8.use(content_default);
 router8.use(bookings_default);
 var routes_default = router8;
+
+// src/lib/page-routing.ts
+var pagePaths = /* @__PURE__ */ new Set([...publicPagePaths, "/admin", "/admin/bookings"]);
+async function knownPage(pathname) {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (pagePaths.has(normalized)) return true;
+  const match = /^\/(products|blog)\/([a-z0-9-]+)$/.exec(normalized);
+  if (!match) return false;
+  const records = await publicRecords(match[1] === "blog" ? "posts" : "products");
+  return records.some((record2) => record2.slug === match[2]);
+}
+function missingPage(_req, res) {
+  res.status(404).setHeader("X-Robots-Tag", "noindex, follow");
+  res.type("html").send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>Page not found | EMINENCE</title></head><body style="font-family:Arial,sans-serif;max-width:650px;margin:12vh auto;padding:24px;color:#1F3864"><h1>Page not found</h1><p>The address you requested is not available.</p><p><a href="/">Return to EMINENCE</a> or <a href="/contact">contact our team</a>.</p></body></html>`);
+}
 
 // src/app.ts
 var app = express2();
@@ -3999,17 +4177,38 @@ app.use((req, res, next) => {
 });
 app.use(express2.json());
 app.use(express2.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+  if ((req.method === "GET" || req.method === "HEAD") && req.hostname.toLowerCase() === "www.eminence.co.ug") {
+    res.redirect(301, `https://eminence.co.ug${req.originalUrl}`);
+    return;
+  }
+  next();
+});
+app.get("/index.html", (req, res) => {
+  const query = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+  res.redirect(301, "/" + query);
+});
+app.get(/^\/egra(?:\/.*)?$/, missingPage);
+app.get("/sitemap.xml", (_req, res) => {
+  res.redirect(302, "/api/sitemap.xml");
+});
 app.use("/api", routes_default);
 var publicDir = path.join(
   path.dirname(fileURLToPath2(import.meta.url)),
   "public"
 );
 app.use(express2.static(publicDir, { index: "index.html" }));
-app.use((req, res, next) => {
-  if (req.method !== "GET" || req.path === "/api" || req.path.startsWith("/api/") || path.extname(req.path)) {
+app.use(async (req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD" || req.path === "/api" || req.path.startsWith("/api/") || path.extname(req.path)) {
     next();
     return;
   }
+  if (!await knownPage(req.path)) {
+    missingPage(req, res);
+    return;
+  }
+  if (req.path === "/admin" || req.path.startsWith("/admin/"))
+    res.setHeader("X-Robots-Tag", "noindex, follow");
   res.sendFile(path.join(publicDir, "index.html"), (err) => {
     if (err) next(err);
   });
@@ -4018,7 +4217,7 @@ var app_default = app;
 
 // src/lib/initialize-content.ts
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { sql as sql2, eq as eq4 } from "drizzle-orm";
+import { sql as sql4, eq as eq6 } from "drizzle-orm";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // src/data/catalog-defaults.ts
@@ -4338,12 +4537,178 @@ Instead of throwing more hardware at the problem, we decided to fundamentally re
 
 The biggest takeaway wasn't the specific technology choice, but the methodology. By stepping back and measuring the actual bottlenecks instead of assuming we knew them, we saved months of engineering effort.`;
 
+// src/lib/seed-stockflow.ts
+import { eq as eq4, sql as sql2 } from "drizzle-orm";
+
+// src/data/stockflow-product.ts
+var stockFlowProduct = {
+  id: "stockflow",
+  slug: "stockflow",
+  name: "StockFlow",
+  tagline: "Bring your stock, sales, purchases, and cash management into one workspace.",
+  description: "StockFlow is a business management system for keeping track of day-to-day store operations. Manage your product catalog, record sales and purchases, review debtors and creditors, and follow cash movements from a shared workspace. Its dashboard brings together sales, purchases, net profit, pending approvals, and top stock items. Store management is available on desktop and mobile, with accounting journals, reports, expenses, and imprest tools alongside your inventory workflows.",
+  category: "Inventory & Business Management",
+  status: "Live",
+  features: [
+    "Product catalog, stock tracking, and price management",
+    "Sales, purchases, suppliers, and customer balances",
+    "Cash dashboard, expenses, and imprest management",
+    "Store management on desktop and mobile",
+    "Accounting journals and purchase reports",
+    "Dashboard with sales, purchases, profit, and approval summaries"
+  ],
+  screenshots: [
+    "/products/stockflow/dashboard.png",
+    "/products/stockflow/purchases.png",
+    "/products/stockflow/stores.png",
+    "/products/stockflow/mobile-stores.png",
+    "/products/stockflow/overview.png"
+  ],
+  url: "https://stockflow.eminence.co.ug/",
+  pricingVisibility: "Shown",
+  price: "Contact us",
+  pricingDetails: "Get in touch to discuss StockFlow for your business and request a quote."
+};
+
+// src/lib/seed-stockflow.ts
+async function seedStockFlow() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "stockflow-product-v1";
+    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
+    const products = await tx.select().from(siteContentTable).where(eq4(siteContentTable.kind, "products"));
+    const existing = products.find((product) => product.id === stockFlowProduct.id || product.data.slug === stockFlowProduct.slug || product.publishedData?.slug === stockFlowProduct.slug);
+    if (!existing) {
+      const position = products.reduce((highest, product) => Math.max(highest, product.position, product.publishedPosition), -1) + 1;
+      await tx.insert(siteContentTable).values({
+        kind: "products",
+        id: stockFlowProduct.id,
+        data: stockFlowProduct,
+        publishedData: stockFlowProduct,
+        published: true,
+        position,
+        publishedPosition: position
+      }).onConflictDoNothing();
+    }
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+  await correctStockFlowUrl();
+}
+async function correctStockFlowUrl() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "stockflow-url-v2";
+    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
+    const [product] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'products' AND ${siteContentTable.id} = 'stockflow'`);
+    if (product) {
+      const correct = (data2) => data2.url === "https://eminence.co.ug/" ? { ...data2, url: stockFlowProduct.url } : data2;
+      const data = correct(product.data);
+      const publishedData = product.publishedData ? correct(product.publishedData) : null;
+      if (data !== product.data || publishedData !== product.publishedData) {
+        await tx.update(siteContentTable).set({
+          data,
+          publishedData,
+          version: product.version + 1,
+          updatedAt: /* @__PURE__ */ new Date()
+        }).where(sql2`${siteContentTable.kind} = 'products' AND ${siteContentTable.id} = 'stockflow'`);
+      }
+    }
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+}
+
+// src/lib/seed-search-improvements.ts
+import { eq as eq5, sql as sql3 } from "drizzle-orm";
+
+// src/data/search-article-bodies.ts
+var searchArticleBodies = {
+  "designing-multi-tenant-saas-architecture": `## Start with the tenant boundary
+
+A tenant is the customer organization whose users and information must stay separate from other customers. In a store management application, one company might operate several stores. Decide whether the tenant represents that company or an individual store before designing permissions, reports, and billing.
+
+Write down which resources belong to a tenant, which users can access them, and which operations administrators may perform across tenants. This ownership model should guide the database and application design.
+
+## Compare pooled, dedicated, and hybrid storage
+
+In a pooled model, tenants share tables and records carry a tenant identifier. This can simplify shared operations, but every relevant query needs a reliable tenant boundary.
+
+A dedicated database per tenant provides a clearer storage boundary and can simplify customer-specific restoration. It also adds work for provisioning, migrations, monitoring, and connection management.
+
+A hybrid approach combines shared infrastructure with dedicated resources for selected customers. Choose it when requirements justify the extra operational complexity rather than treating it as the automatic next step.
+
+## Enforce isolation throughout the application
+
+Resolve tenant membership from the authenticated user's permissions. A tenant identifier supplied in a request is not evidence that the caller can access that tenant. Apply authorization to reads, updates, exports, file downloads, and background jobs. Include tenant context in cache keys and queued tasks so shared infrastructure does not mix customer information.
+
+## Plan for growth and recovery
+
+Measure resource use by tenant and set appropriate limits so one customer's workload does not overwhelm everyone else. Test database migrations, permission checks, and restoration procedures before relying on them. The architecture should support how the business will operate and recover its service, as well as how it stores data.`,
+  "ai-in-enterprise-separating-signal-from-noise": `## Begin with a specific business task
+
+An AI proposal is easier to evaluate when it starts with a workflow. Drafting a response to a customer, locating information in approved documents, and suggesting categories for incoming requests are different problems. Each needs its own success criteria, access rules, and human review process.
+
+Document how the task is completed today. Measure the time involved, common mistakes, and what happens when a result is wrong. This creates a baseline against which a pilot can be assessed.
+
+## Compare AI with simpler approaches
+
+A form validation rule, database query, or conventional search feature may solve a structured problem more predictably. Consider an AI assistant when understanding varied language or producing a draft offers a useful advantage. Include integration, evaluation, support, and review effort when comparing the options.
+
+## Evaluate with representative examples
+
+Build a small evaluation set from information the organization is authorized to use. Include ordinary requests, incomplete inputs, and difficult cases. Check factual accuracy, usefulness, and whether the system declines tasks it cannot complete reliably. A persuasive answer is not necessarily a correct one.
+
+Measure outcomes such as review time, correction rate, and successful task completion. If reviewers spend more effort repairing outputs than they save, change the workflow or stop the pilot.
+
+## Keep access and decisions under control
+
+Give the assistant access only to information the current user is allowed to see. Review data handling and retention arrangements before connecting business records to a provider. Avoid sending information that is unnecessary for the task.
+
+Start with suggestions that a person can review before they are sent or acted upon. Define escalation paths, monitor failures, and keep a usable fallback. Expand the rollout only when observed results and operating costs support the decision.`
+};
+
+// src/lib/seed-search-improvements.ts
+async function seedSearchImprovements() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql3`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "search-improvements-v1";
+    if ((await tx.select().from(siteSeedsTable).where(eq5(siteSeedsTable.name, seedName))).length) return;
+    const [seo] = await tx.select().from(siteContentTable).where(sql3`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'seo'`);
+    if (seo) {
+      const defaults = Object.fromEntries(Object.entries(seoFields).map(([key, field2]) => [key, field2.value]));
+      await tx.update(siteContentTable).set({
+        data: { ...defaults, ...seo.data },
+        publishedData: seo.publishedData ? { ...defaults, ...seo.publishedData } : null,
+        version: seo.version + 1,
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(sql3`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'seo'`);
+    }
+    const posts = await tx.select().from(siteContentTable).where(eq5(siteContentTable.kind, "posts"));
+    for (const post of posts) {
+      const replace = (data2) => {
+        const body = typeof data2.slug === "string" ? searchArticleBodies[data2.slug] : void 0;
+        return body && data2.body === defaultBlogBody ? { ...data2, body, readTime: "3 min read" } : data2;
+      };
+      const data = replace(post.data);
+      const publishedData = post.publishedData ? replace(post.publishedData) : null;
+      if (data !== post.data || publishedData !== post.publishedData) {
+        await tx.update(siteContentTable).set({
+          data,
+          publishedData,
+          version: post.version + 1,
+          updatedAt: /* @__PURE__ */ new Date()
+        }).where(sql3`${siteContentTable.kind} = 'posts' AND ${siteContentTable.id} = ${post.id}`);
+      }
+    }
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+}
+
 // src/lib/initialize-content.ts
 async function seedContent() {
   await db.transaction(async (tx) => {
-    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    await tx.execute(sql4`select pg_advisory_xact_lock(73180421)`);
     const seedName = "existing-website-v1";
-    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length)
+    if ((await tx.select().from(siteSeedsTable).where(eq6(siteSeedsTable.name, seedName))).length)
       return;
     const collections = {
       products: PRODUCTS,
@@ -4393,14 +4758,17 @@ async function seedContent() {
   await upgradeHomeContent();
   await seedLiveProductCopy();
   await updateQuickContact();
+  await seedWhatsAppNumber();
+  await seedStockFlow();
+  await seedSearchImprovements();
 }
 async function seedSoftwareCapabilities() {
   await db.transaction(async (tx) => {
-    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    await tx.execute(sql4`select pg_advisory_xact_lock(73180421)`);
     const seedName = "software-capabilities-v1";
-    const existingSeed = await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName));
+    const existingSeed = await tx.select().from(siteSeedsTable).where(eq6(siteSeedsTable.name, seedName));
     if (existingSeed.length) return;
-    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'services-software-solutions'`);
+    const [page] = await tx.select().from(siteContentTable).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'services-software-solutions'`);
     const defaults = pageDefaults["services-software-solutions"];
     const published = page?.publishedData;
     const draft = page?.data;
@@ -4435,10 +4803,10 @@ async function seedSoftwareCapabilities() {
 }
 async function upgradeHomeContent() {
   await db.transaction(async (tx) => {
-    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    await tx.execute(sql4`select pg_advisory_xact_lock(73180421)`);
     const seedName = "home-enquiries-v1";
-    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
-    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    if ((await tx.select().from(siteSeedsTable).where(eq6(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
     if (!page) return;
     const replacements = {
       "Pioneering Enterprise Solutions": "Technology that works for your business",
@@ -4462,16 +4830,16 @@ async function upgradeHomeContent() {
       publishedData: page.publishedData ? upgrade(page.publishedData) : null,
       version: page.version + 1,
       updatedAt: /* @__PURE__ */ new Date()
-    }).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    }).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
     await tx.insert(siteSeedsTable).values({ name: seedName });
   });
 }
 async function seedLiveProductCopy() {
   await db.transaction(async (tx) => {
-    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    await tx.execute(sql4`select pg_advisory_xact_lock(73180421)`);
     const seedName = "home-live-products-v1";
-    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
-    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    if ((await tx.select().from(siteSeedsTable).where(eq6(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
     if (!page) return;
     const defaults = Object.fromEntries(Object.entries(liveProductFields).map(([key, field2]) => [key, field2.value]));
     await tx.update(siteContentTable).set({
@@ -4479,16 +4847,16 @@ async function seedLiveProductCopy() {
       publishedData: page.publishedData ? { ...defaults, ...page.publishedData } : null,
       version: page.version + 1,
       updatedAt: /* @__PURE__ */ new Date()
-    }).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    }).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
     await tx.insert(siteSeedsTable).values({ name: seedName });
   });
 }
 async function updateQuickContact() {
   await db.transaction(async (tx) => {
-    await tx.execute(sql2`select pg_advisory_xact_lock(73180421)`);
+    await tx.execute(sql4`select pg_advisory_xact_lock(73180421)`);
     const seedName = "home-quick-contact-message-v1";
-    if ((await tx.select().from(siteSeedsTable).where(eq4(siteSeedsTable.name, seedName))).length) return;
-    const [page] = await tx.select().from(siteContentTable).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    if ((await tx.select().from(siteSeedsTable).where(eq6(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
     if (!page) return;
     const updates = {
       "quick-contact-label": "Send Message",
@@ -4500,7 +4868,24 @@ async function updateQuickContact() {
       publishedData: page.publishedData ? { ...page.publishedData, ...updates } : null,
       version: page.version + 1,
       updatedAt: /* @__PURE__ */ new Date()
-    }).where(sql2`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    }).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+}
+async function seedWhatsAppNumber() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql4`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "whatsapp-number-v1";
+    if ((await tx.select().from(siteSeedsTable).where(eq6(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'chat-widget'`);
+    if (!page) return;
+    const defaults = { "whatsapp-number": pageDefaults["chat-widget"]["whatsapp-number"].value };
+    await tx.update(siteContentTable).set({
+      data: { ...defaults, ...page.data },
+      publishedData: page.publishedData ? { ...defaults, ...page.publishedData } : null,
+      version: page.version + 1,
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(sql4`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'chat-widget'`);
     await tx.insert(siteSeedsTable).values({ name: seedName });
   });
 }

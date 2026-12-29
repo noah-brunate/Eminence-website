@@ -12,6 +12,8 @@ import {
 } from "../data/catalog-defaults";
 import { defaultBlogBody } from "../data/blog-body";
 import { pageDefaults } from "../data/page-defaults";
+import { seedStockFlow } from "./seed-stockflow";
+import { seedSearchImprovements } from "./seed-search-improvements";
 
 export async function seedContent() {
   await db.transaction(async (tx) => {
@@ -83,6 +85,9 @@ export async function seedContent() {
   await upgradeHomeContent();
   await seedLiveProductCopy();
   await updateQuickContact();
+  await seedWhatsAppNumber();
+  await seedStockFlow();
+  await seedSearchImprovements();
 }
 
 async function seedSoftwareCapabilities() {
@@ -196,6 +201,25 @@ async function updateQuickContact() {
       version: page.version + 1,
       updatedAt: new Date(),
     }).where(sql`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'home'`);
+    await tx.insert(siteSeedsTable).values({ name: seedName });
+  });
+}
+
+async function seedWhatsAppNumber() {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(73180421)`);
+    const seedName = "whatsapp-number-v1";
+    if ((await tx.select().from(siteSeedsTable).where(eq(siteSeedsTable.name, seedName))).length) return;
+    const [page] = await tx.select().from(siteContentTable)
+      .where(sql`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'chat-widget'`);
+    if (!page) return;
+    const defaults = { "whatsapp-number": pageDefaults["chat-widget"]["whatsapp-number"].value };
+    await tx.update(siteContentTable).set({
+      data: { ...defaults, ...page.data },
+      publishedData: page.publishedData ? { ...defaults, ...page.publishedData } : null,
+      version: page.version + 1,
+      updatedAt: new Date(),
+    }).where(sql`${siteContentTable.kind} = 'pages' AND ${siteContentTable.id} = 'chat-widget'`);
     await tx.insert(siteSeedsTable).values({ name: seedName });
   });
 }

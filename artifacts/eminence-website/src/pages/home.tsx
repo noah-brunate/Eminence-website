@@ -115,7 +115,8 @@ export default function Home() {
   const serviceCards = [
     {
       href: "/services/software-solutions",
-      image: "/services/software.png",
+      image: "/services/software-960.webp",
+      imageSrcSet: "/services/software-480.webp 480w, /services/software-960.webp 960w, /services/software-1536.webp 1536w",
       imageAlt: "Software development workspace",
       icon: Code,
       iconStyle: "bg-primary/10 text-primary dark:bg-primary/20 dark:text-accent",
@@ -126,7 +127,8 @@ export default function Home() {
     },
     {
       href: "/services/cloud-hosting",
-      image: "/services/cloud.png",
+      image: "/services/cloud-960.webp",
+      imageSrcSet: "/services/cloud-480.webp 480w, /services/cloud-960.webp 960w, /services/cloud-1536.webp 1536w",
       imageAlt: "Cloud server infrastructure",
       icon: Server,
       iconStyle: "bg-teal-500/10 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400",
@@ -137,7 +139,8 @@ export default function Home() {
     },
     {
       href: "/services/consultancy",
-      image: "/services/consultancy.png",
+      image: "/services/consultancy-960.webp",
+      imageSrcSet: "/services/consultancy-480.webp 480w, /services/consultancy-960.webp 960w, /services/consultancy-1536.webp 1536w",
       imageAlt: "Technology consultants collaborating",
       icon: Building,
       iconStyle: "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400",
@@ -148,7 +151,8 @@ export default function Home() {
     },
     {
       href: "/products",
-      image: "/services/products.png",
+      image: "/services/products-960.webp",
+      imageSrcSet: "/services/products-480.webp 480w, /services/products-960.webp 960w, /services/products-1536.webp 1536w",
       imageAlt: "Digital products on connected devices",
       icon: Cpu,
       iconStyle: "bg-accent/10 text-accent dark:bg-accent/20 dark:text-blue-400",
@@ -291,6 +295,11 @@ export default function Home() {
                 >
                   <img
                     src={card.image}
+                    srcSet={card.imageSrcSet}
+                    sizes="(min-width: 1536px) 360px, (min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+                    width={960}
+                    height={640}
+                    decoding="async"
                     alt={card.imageAlt}
                     loading="lazy"
                     className="block h-40 w-full flex-none object-cover"

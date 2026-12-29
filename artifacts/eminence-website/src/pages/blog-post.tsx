@@ -14,7 +14,7 @@ export default function BlogPost() {
   const [, params] = useRoute("/blog/:slug");
   const slug = params?.slug;
 
-  const { data: posts, isLoading } = useListBlogPosts();
+  const { data: posts, isLoading, isError, refetch } = useListBlogPosts();
 
   const post = useMemo(() => {
     return posts?.find((p) => p.slug === slug);
@@ -36,6 +36,16 @@ export default function BlogPost() {
             ))}
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div role="alert" className="container mx-auto min-h-[60vh] px-4 py-32 text-center">
+        <h1 className="mb-4 text-2xl font-bold">We could not load this article.</h1>
+        <p className="mb-6">Please try again in a moment.</p>
+        <button type="button" className="rounded-full bg-primary px-6 py-3 text-white" onClick={() => refetch()}>Try again</button>
       </div>
     );
   }

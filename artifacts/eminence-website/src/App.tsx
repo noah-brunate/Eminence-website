@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import { Route, Switch, Router as WouterRouter, useLocation } from "wouter";
+import { Route, Switch, Router as WouterRouter, Redirect, useLocation } from "wouter";
 import { ThemeProvider } from "@/components/theme-provider";
 
 // Pages
@@ -67,6 +67,7 @@ function ScrollToTop() {
 function Router() {
   return (
     <Switch>
+      <Route path="/index.html"><Redirect to="/" replace /></Route>
       <Route path="/" component={Home} />
       <Route path="/about" component={About} />
       <Route path="/blog" component={Blog} />
@@ -94,10 +95,10 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <SiteMetadata />
       <ThemeProvider defaultTheme="light" storageKey="eminence-theme">
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <SiteMetadata />
             <ScrollToTop />
             <Layout>
               <Router />

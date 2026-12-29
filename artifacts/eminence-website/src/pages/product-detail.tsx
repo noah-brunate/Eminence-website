@@ -15,7 +15,7 @@ export default function ProductDetail() {
   const [, params] = useRoute("/products/:slug");
   const slug = params?.slug;
 
-  const { data: products, isLoading } = useListProducts();
+  const { data: products, isLoading, isError, refetch } = useListProducts();
 
   const product = useMemo(() => {
     return products?.find((p) => p.slug === slug);
@@ -29,6 +29,16 @@ export default function ProductDetail() {
           <div className="h-24 w-3/4 bg-slate-200 dark:bg-slate-800 rounded"></div>
           <div className="h-64 w-full bg-slate-200 dark:bg-slate-800 rounded-3xl"></div>
         </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div role="alert" className="container mx-auto min-h-[60vh] px-4 py-32 text-center">
+        <h1 className="mb-4 text-2xl font-bold">We could not load this product.</h1>
+        <p className="mb-6">Please try again in a moment.</p>
+        <button type="button" className="rounded-full bg-primary px-6 py-3 text-white" onClick={() => refetch()}>Try again</button>
       </div>
     );
   }

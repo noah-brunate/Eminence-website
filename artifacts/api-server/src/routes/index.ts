@@ -13,8 +13,10 @@ import { adminAuthRouter } from "../lib/admin-auth";
 import { siteContentRouter } from "./site-content";
 
 import { bookingRepliesRouter } from "./booking-replies";
+import { sitemapRouter } from "./sitemap";
 
 const router: IRouter = Router();
+router.use(sitemapRouter);
 router.use(bookingRepliesRouter);
 router.use(siteContentRouter);
 router.use(adminAuthRouter);

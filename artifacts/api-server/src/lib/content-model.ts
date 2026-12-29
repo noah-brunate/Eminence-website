@@ -129,8 +129,10 @@ export function validateContent(kind: string, id: string, input: unknown) {
       schema = z.array(
         f.key === "screenshots"
           ? z.string().max(2000).refine(
-              (v) => /^\/api\/product-images\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/.test(v) || /^https:\/\/[^\s]+$/.test(v),
-              "Enter an uploaded image or HTTPS image URL",
+              (v) => /^\/api\/product-images\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/.test(v) ||
+                /^\/products\/[a-z0-9-]+\/[a-z0-9][a-z0-9_-]*\.(?:png|jpg|webp)$/.test(v) ||
+                /^https:\/\/[^\s]+$/.test(v),
+              "Enter an uploaded image, bundled product screenshot, or HTTPS image URL",
             )
           : z.string().min(1).max(2000),
       ).max(f.key === "screenshots" ? 8 : 50);
@@ -149,6 +151,11 @@ export function validateContent(kind: string, id: string, input: unknown) {
             (v === "" && !f.required) ||
             (f.type === "image" ? /^https?:\/\/[^\s]+$/.test(v) : safeLink(v)),
           "Enter a valid URL",
+        );
+      if (kind === "pages" && id === "chat-widget" && f.key === "whatsapp-number")
+        schema = schema.refine(
+          (v) => /^\+?[1-9][0-9 ()-]*$/.test(v) && /^[1-9]\d{6,14}$/.test(v.replace(/[ +()-]/g, "")),
+          "Enter an international phone number with country code, e.g. +256701251233",
         );
       if (f.key === "slug")
         schema = schema.refine(

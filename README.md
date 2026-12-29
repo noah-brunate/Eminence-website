@@ -149,8 +149,11 @@ product to show the first screenshot on featured cards and all screenshots on
 the product page. Uploaded files are stored in `uploads/product-screenshots/`
 under the application root, outside `dist` and outside Git. Back up this folder
 and retain it when pulling code or rebuilding the app.
-Global browser/social metadata is under **Page text & links → Seo**; metadata
-updates in the browser, so server-rendered search/social previews remain future work.
+Browser metadata and individual public-page search titles/descriptions are under
+**Page text & links → Seo**. Canonicals and metadata update in the browser; social
+preview bots that do not render JavaScript may still read the shared HTML defaults.
+See [the cPanel SEO deployment guide](deploy/CPANEL-SEO.md) for redirects, missing
+pages, sitemap submission, and validation of the Google Search Console reports.
 
 Under **Bookings & consultations**, open a booking's response panel to send a
 general email, confirm an appointment or propose another time. Appointment entry
@@ -175,7 +178,9 @@ the test can use `dist/migrations`.
 - git push
 - In c-panel terminal, website/Eminence-website (git pull)
 - cp * -r ../../eminence-app
+- mv ../../public_html/googleebfc21d97d78b4b7.html ../../
 - cp -rf artifacts/api-server/dist/public/* ../../public_html/
+- mv ../../googleebfc21d97d78b4b7.html ../../public_html/googleebfc21d97d78b4b7.html
 - Restart the node server
 
 ### Homepage enquiries and delivery information
@@ -193,3 +198,13 @@ Use Page text & links → Home to edit the section headings and button labels, o
 ### Optional product pricing
 
 In CMS → Products, set Pricing visibility to Shown and enter Price with its currency and billing period. Pricing details can describe inclusions, setup fees, or other terms. Publish to display the pricing panel on the live product showcase and its product detail page. Pricing is hidden by default and never appears for Beta or Coming Soon products. Choose Hidden and publish to remove the panel while retaining your saved pricing. Existing products require no migration and display no pricing until configured.
+
+### WhatsApp chat button
+
+Edit the floating WhatsApp button number in CMS → Page text & links → Chat widget → WhatsApp number, then Publish. Include the country code (for example +256701251233); spaces, parentheses, and hyphens are allowed. Draft changes stay private. The existing Chat with us field controls the button tooltip text. The `whatsapp-number-v1` seed supplies the original contact number for existing installations without replacing later edits.
+
+### StockFlow live product
+
+The `stockflow-product-v1` seed adds StockFlow as a published Live product with five supplied screenshots covering its dashboard, purchases, stores, mobile store management, and overview. Pricing is "Contact us" and its website link is `https://stockflow.eminence.co.ug/`. Edit the description, features, screenshots, website URL, price, pricing details, and visibility in CMS → Products → StockFlow, then Publish.
+
+Deploy both the compiled API and `dist/public` assets, then restart the Node application to add the entry to an existing installation. Later restarts preserve CMS edits, unpublishing, and deletion. Existing entries with the StockFlow slug are retained. The screenshots are bundled under `public/products/stockflow/` and are accepted by the product editor alongside uploaded screenshots.

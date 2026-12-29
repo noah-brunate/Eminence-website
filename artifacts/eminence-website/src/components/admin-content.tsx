@@ -239,6 +239,7 @@ function Editor({
               .toLowerCase()
               .includes(search.toLowerCase()),
           )
+          .filter((f) => !(row.kind === "pages" && row.id === "chat-widget") || ["002", "whatsapp-number"].includes(f.key))
           .map((f) => (
             <label key={f.key} className="block">
               <span className="block text-sm font-medium mb-2">

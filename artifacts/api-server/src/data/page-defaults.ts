@@ -1,3 +1,4 @@
+import { seoFields } from "./seo-fields";
 import { liveProductFields } from "./live-product-fields";
 import { homeEnhancements } from "./home-enhancements";
 // Existing website copy. Seeded once; edits are stored in PostgreSQL.
@@ -2306,6 +2307,11 @@ export const pageDefaults = {
     },
   },
   "chat-widget": {
+    "whatsapp-number": {
+      label: "WhatsApp number (include country code, e.g. +256701251233)",
+      value: "+256778497448",
+      kind: "text",
+    },
     "001": {
       label: "Failed to send message",
       value: "Failed to send message",
@@ -2338,15 +2344,15 @@ export const pageDefaults = {
     },
   },
   seo: {
+    ...seoFields,
     title: {
       label: "Default browser title",
-      value: "EMINENCE Website",
+      value: "Eminence Technology Solutions — Engineering the Future",
       kind: "text",
     },
     description: {
       label: "Default search and social description",
-      value:
-        "EMINENCE Website — built on Replit. Update this description to reflect the app.",
+      value: "Eminence Technology Solutions — Engineering the Future.",
       kind: "text",
     },
   },
