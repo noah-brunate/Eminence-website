@@ -85,13 +85,15 @@ export function LiveProducts({ products, isLoading = false }: { products?: Produ
                         {product.features?.slice(0, 4).map((feature, i) => <li key={`${feature}-${i}`} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />{feature}</li>)}
                       </ul>
                     )}
-                    <ProductPricing product={product} />
                     <div className="mt-8 flex flex-wrap gap-3">
                       {product.url && /^https?:\/\//i.test(product.url) && <Button asChild className="rounded-full"><a href={product.url} target="_blank" rel="noopener noreferrer">{copy("live-products-visit", "Visit Website")}<ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" /><span className="sr-only"> ({copy("live-products-new-tab", "opens in a new tab")})</span></a></Button>}
                       <Button asChild variant="outline" className="rounded-full"><Link href={`/products/${product.slug}`}>{copy("live-products-details", "Explore Product")}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Link></Button>
                     </div>
                   </div>
                   {hasScreenshots && <ProductScreenshots product={product} />}
+                  <div className="min-w-0 empty:hidden lg:order-3 lg:col-span-full">
+                    <ProductPricing product={product} />
+                  </div>
                 </article>
               );
             })}

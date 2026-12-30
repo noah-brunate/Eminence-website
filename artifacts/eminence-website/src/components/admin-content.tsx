@@ -177,7 +177,7 @@ function Editor({
         <p className="mb-5 text-sm text-slate-500">
           Pricing is optional and appears only for Live products when Pricing visibility is Shown.
           Enter a price including currency and billing period (for example, UGX 50,000 / month),
-          with optional terms in Pricing details. Choose Hidden to remove pricing while keeping your saved values.
+          with optional terms in Pricing details. Pricing display selects Quote (the existing message) or Cards. For Cards, fill all three plan names and prices, including currency and billing period, and enter features one per line. Suggested names: Starter, Custom, Enterprise. Choose Hidden to remove pricing while keeping your saved values.
         </p>
       )}
       {row.kind === "pages" && row.id === "services-software-solutions" && (

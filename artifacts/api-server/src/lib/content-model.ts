@@ -37,6 +37,12 @@ export const contentFields: Record<string, Field[]> = {
     field("screenshots", "list", false),
     field("url", "link", false),
     field("pricingVisibility", "choice", false, ["Hidden", "Shown"]),
+    field("pricingDisplay", "choice", false, ["Quote", "Cards"]),
+    ...[1, 2, 3].flatMap((n) => [
+      field(`plan${n}Name`, "text", false),
+      field(`plan${n}Price`, "text", false),
+      field(`plan${n}Features`, "list", false),
+    ]),
     field("price", "text", false),
     field("pricingDetails", "long", false),
   ],
@@ -174,9 +180,16 @@ export function validateContent(kind: string, id: string, input: unknown) {
   }
   if (kind !== "pages" && kind !== "stats") shape.id = z.literal(id).optional();
   const result = z.object(shape).strict().superRefine((data, ctx) => {
-    if (kind === "products" && data.pricingVisibility === "Shown" &&
+    if (kind === "products" && data.pricingVisibility === "Shown" && data.pricingDisplay !== "Cards" &&
         (typeof data.price !== "string" || !data.price.trim())) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["price"], message: "Enter a price before showing pricing" });
+    }
+    if (kind === "products" && data.pricingVisibility === "Shown" && data.pricingDisplay === "Cards") {
+      for (const n of [1, 2, 3]) for (const suffix of ["Name", "Price"]) {
+        const key = `plan${n}${suffix}`;
+        if (typeof data[key] !== "string" || !data[key].trim())
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: "Enter a name and price for each of the three plans" });
+      }
     }
   }).safeParse(input);
   return result;

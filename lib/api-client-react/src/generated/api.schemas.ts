@@ -302,6 +302,18 @@ export const ProductPricingVisibility = {
   Shown: 'Shown',
 } as const;
 
+/**
+ * Choose the quote message or three pricing cards; defaults to Quote
+ * @nullable
+ */
+export type ProductPricingDisplay = typeof ProductPricingDisplay[keyof typeof ProductPricingDisplay] | null;
+
+
+export const ProductPricingDisplay = {
+  Quote: 'Quote',
+  Cards: 'Cards',
+} as const;
+
 export interface Product {
   id: string;
   slug: string;
@@ -324,6 +336,26 @@ export interface Product {
      * @nullable
      */
   price?: string | null;
+  /**
+     * Choose the quote message or three pricing cards; defaults to Quote
+     * @nullable
+     */
+  pricingDisplay?: ProductPricingDisplay;
+  /** @nullable */
+  plan1Name?: string | null;
+  /** @nullable */
+  plan1Price?: string | null;
+  plan1Features?: string[];
+  /** @nullable */
+  plan2Name?: string | null;
+  /** @nullable */
+  plan2Price?: string | null;
+  plan2Features?: string[];
+  /** @nullable */
+  plan3Name?: string | null;
+  /** @nullable */
+  plan3Price?: string | null;
+  plan3Features?: string[];
   /**
      * Optional pricing terms or inclusions
      * @nullable

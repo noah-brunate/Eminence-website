@@ -859,6 +859,16 @@ export declare const ListProductsResponseItem: zod.ZodObject<{
     screenshots: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     pricingVisibility: zod.ZodOptional<zod.ZodNullable<zod.ZodUnion<[zod.ZodLiteral<"Hidden">, zod.ZodLiteral<"Shown">, zod.ZodLiteral<null>]>>>;
     price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    pricingDisplay: zod.ZodOptional<zod.ZodNullable<zod.ZodUnion<[zod.ZodLiteral<"Quote">, zod.ZodLiteral<"Cards">, zod.ZodLiteral<null>]>>>;
+    plan1Name: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan1Price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan1Features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    plan2Name: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan2Price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan2Features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    plan3Name: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan3Price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan3Features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     pricingDetails: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
     url: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
 }, "strip", zod.ZodTypeAny, {
@@ -874,6 +884,16 @@ export declare const ListProductsResponseItem: zod.ZodObject<{
     screenshots?: string[] | undefined;
     pricingVisibility?: "Hidden" | "Shown" | null | undefined;
     price?: string | null | undefined;
+    pricingDisplay?: "Quote" | "Cards" | null | undefined;
+    plan1Name?: string | null | undefined;
+    plan1Price?: string | null | undefined;
+    plan1Features?: string[] | undefined;
+    plan2Name?: string | null | undefined;
+    plan2Price?: string | null | undefined;
+    plan2Features?: string[] | undefined;
+    plan3Name?: string | null | undefined;
+    plan3Price?: string | null | undefined;
+    plan3Features?: string[] | undefined;
     pricingDetails?: string | null | undefined;
 }, {
     id: string;
@@ -888,6 +908,16 @@ export declare const ListProductsResponseItem: zod.ZodObject<{
     screenshots?: string[] | undefined;
     pricingVisibility?: "Hidden" | "Shown" | null | undefined;
     price?: string | null | undefined;
+    pricingDisplay?: "Quote" | "Cards" | null | undefined;
+    plan1Name?: string | null | undefined;
+    plan1Price?: string | null | undefined;
+    plan1Features?: string[] | undefined;
+    plan2Name?: string | null | undefined;
+    plan2Price?: string | null | undefined;
+    plan2Features?: string[] | undefined;
+    plan3Name?: string | null | undefined;
+    plan3Price?: string | null | undefined;
+    plan3Features?: string[] | undefined;
     pricingDetails?: string | null | undefined;
 }>;
 export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
@@ -902,6 +932,16 @@ export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     screenshots: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     pricingVisibility: zod.ZodOptional<zod.ZodNullable<zod.ZodUnion<[zod.ZodLiteral<"Hidden">, zod.ZodLiteral<"Shown">, zod.ZodLiteral<null>]>>>;
     price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    pricingDisplay: zod.ZodOptional<zod.ZodNullable<zod.ZodUnion<[zod.ZodLiteral<"Quote">, zod.ZodLiteral<"Cards">, zod.ZodLiteral<null>]>>>;
+    plan1Name: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan1Price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan1Features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    plan2Name: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan2Price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan2Features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+    plan3Name: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan3Price: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
+    plan3Features: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
     pricingDetails: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
     url: zod.ZodOptional<zod.ZodNullable<zod.ZodString>>;
 }, "strip", zod.ZodTypeAny, {
@@ -917,6 +957,16 @@ export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     screenshots?: string[] | undefined;
     pricingVisibility?: "Hidden" | "Shown" | null | undefined;
     price?: string | null | undefined;
+    pricingDisplay?: "Quote" | "Cards" | null | undefined;
+    plan1Name?: string | null | undefined;
+    plan1Price?: string | null | undefined;
+    plan1Features?: string[] | undefined;
+    plan2Name?: string | null | undefined;
+    plan2Price?: string | null | undefined;
+    plan2Features?: string[] | undefined;
+    plan3Name?: string | null | undefined;
+    plan3Price?: string | null | undefined;
+    plan3Features?: string[] | undefined;
     pricingDetails?: string | null | undefined;
 }, {
     id: string;
@@ -931,6 +981,16 @@ export declare const ListProductsResponse: zod.ZodArray<zod.ZodObject<{
     screenshots?: string[] | undefined;
     pricingVisibility?: "Hidden" | "Shown" | null | undefined;
     price?: string | null | undefined;
+    pricingDisplay?: "Quote" | "Cards" | null | undefined;
+    plan1Name?: string | null | undefined;
+    plan1Price?: string | null | undefined;
+    plan1Features?: string[] | undefined;
+    plan2Name?: string | null | undefined;
+    plan2Price?: string | null | undefined;
+    plan2Features?: string[] | undefined;
+    plan3Name?: string | null | undefined;
+    plan3Price?: string | null | undefined;
+    plan3Features?: string[] | undefined;
     pricingDetails?: string | null | undefined;
 }>, "many">;
 /**

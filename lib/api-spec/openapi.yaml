@@ -1110,6 +1110,34 @@ components:
         price:
           type: ["string", "null"]
           description: Display price including currency and billing period
+        pricingDisplay:
+          type: ["string", "null"]
+          enum: [Quote, Cards, null]
+          description: Choose the quote message or three pricing cards; defaults to Quote
+        plan1Name:
+          type: ["string", "null"]
+        plan1Price:
+          type: ["string", "null"]
+        plan1Features:
+          type: array
+          items:
+            type: string
+        plan2Name:
+          type: ["string", "null"]
+        plan2Price:
+          type: ["string", "null"]
+        plan2Features:
+          type: array
+          items:
+            type: string
+        plan3Name:
+          type: ["string", "null"]
+        plan3Price:
+          type: ["string", "null"]
+        plan3Features:
+          type: array
+          items:
+            type: string
         pricingDetails:
           type: ["string", "null"]
           description: Optional pricing terms or inclusions

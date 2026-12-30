@@ -200,6 +200,19 @@ try {
   assert.equal((await publicPricing())!.price, undefined, "Draft pricing stays private");
   await pricingCommand(withPrice, "publish");
   assert.equal((await publicPricing())!.price, withPrice.price);
+  await pricingCommand({ ...pricingProduct, pricingVisibility: "Shown", pricingDisplay: "Cards" }, "publish", 400);
+  const cards = { ...withPrice, pricingDisplay: "Cards", price: "",
+    plan1Name: "Starter", plan1Price: "UGX 50,000 / month", plan1Features: ["Inventory"],
+    plan2Name: "Custom", plan2Price: "Contact us", plan2Features: ["Custom workflows"],
+    plan3Name: "Enterprise", plan3Price: "UGX 500,000 / month", plan3Features: ["Multiple stores"] };
+  await pricingCommand(cards, "save");
+  assert.equal((await publicPricing())!.pricingDisplay, undefined, "Draft cards stay private");
+  await pricingCommand(cards, "publish");
+  assert.deepEqual((await publicPricing())!.plan3Features, ["Multiple stores"]);
+  assert.equal((await publicPricing())!.pricingDisplay, "Cards");
+  await pricingCommand({ ...cards, pricingDisplay: "Quote" }, "publish", 400);
+  await pricingCommand({ ...cards, pricingDisplay: "Quote", price: "Contact us" }, "publish");
+  assert.equal((await publicPricing())!.plan1Name, "Starter", "Switching display retains plans");
   await pricingCommand({ ...withPrice, pricingVisibility: "Hidden" }, "publish");
   assert.equal((await publicPricing())!.pricingVisibility, "Hidden");
   assert.equal((await publicPricing())!.price, withPrice.price, "Hiding retains pricing values");

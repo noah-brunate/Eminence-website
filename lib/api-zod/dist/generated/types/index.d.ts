@@ -38,6 +38,7 @@ export * from './healthStatus';
 export * from './jobApplicationInput';
 export * from './newsletterInput';
 export * from './product';
+export * from './productPricingDisplay';
 export * from './productPricingVisibility';
 export * from './role';
 export * from './sitePages';

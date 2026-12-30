@@ -409,6 +409,16 @@ export const ListProductsResponseItem = zod.object({
   "screenshots": zod.array(zod.string()).optional().describe('Product screenshot URLs, with the first used on featured cards'),
   "pricingVisibility": zod.union([zod.literal('Hidden'),zod.literal('Shown'),zod.literal(null)]).nullish().describe('Pricing is hidden unless explicitly set to Shown'),
   "price": zod.string().nullish().describe('Display price including currency and billing period'),
+  "pricingDisplay": zod.union([zod.literal('Quote'),zod.literal('Cards'),zod.literal(null)]).nullish().describe('Choose the quote message or three pricing cards; defaults to Quote'),
+  "plan1Name": zod.string().nullish(),
+  "plan1Price": zod.string().nullish(),
+  "plan1Features": zod.array(zod.string()).optional(),
+  "plan2Name": zod.string().nullish(),
+  "plan2Price": zod.string().nullish(),
+  "plan2Features": zod.array(zod.string()).optional(),
+  "plan3Name": zod.string().nullish(),
+  "plan3Price": zod.string().nullish(),
+  "plan3Features": zod.array(zod.string()).optional(),
   "pricingDetails": zod.string().nullish().describe('Optional pricing terms or inclusions'),
   "url": zod.string().nullish()
 })
